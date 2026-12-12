@@ -2,7 +2,7 @@
 
 ## 0.4.0
 
-Ammo menu: hold **B** to open a list of everything the held weapon can load (regular ammo, then each improvised ammo with its icon, rounds and damage), scroll with the mouse wheel and release B to load the highlighted one. The wheel doesn't switch weapons while the menu is open. A quick tap on B still cycles to the next ammo. Hold time set by `Controls / HoldForMenu` (0.25 s, 0 = no menu).
+Ammo menu: hold **B** to open a row of HUD slots with everything the held weapon can load (regular ammo, then each improvised ammo with its rounds), the highlighted one shown like the game's item prompt with its damage and effects. Built from the game's own HUD pieces and colour. Scroll with the mouse wheel and release B to load the highlighted one. The wheel doesn't switch weapons while the menu is open. A quick tap on B still cycles to the next ammo. Hold time set by `Controls / HoldForMenu` (0.25 s, 0 = no menu).
 
 ## 0.3.1
 

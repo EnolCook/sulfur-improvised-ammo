@@ -3,48 +3,61 @@ using PerfectRandom.Sulfur.Core;
 using PerfectRandom.Sulfur.Core.Stats;
 using PerfectRandom.Sulfur.Core.UI;
 using PerfectRandom.Sulfur.Core.Weapons;
+using PerfectRandom.Sulfur.Gameplay;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace ImprovisedAmmo
 {
-    /// Hold-the-cycle-key ammo list: shows regular ammo + every improvised ammo the held weapon can load,
-    /// the mouse wheel moves the highlight, releasing the key loads it. Built from the game's own sprites
-    /// (item artwork, ammo resource icon) and HUD font, in the station yellow used by the game's menus.
+    /// Hold-the-cycle-key ammo menu: a row of HUD slots under the crosshair (regular ammo, then each improvised
+    /// ammo the held weapon can load), the mouse wheel moves the selection, releasing the key loads it.
+    ///
+    /// Built inside the game's PlayerHUD with the HUD's own pieces, so it looks and scales like the HUD:
+    /// gadget slot sprites (UIGadgetHUDSlot / UIGadgetHUDSlotSelected, 56x55, icon inset 17, number above),
+    /// the consumable prompt's ItemDescriptionPanel card and text size, the HUD font and the player's HUD colour.
     internal class AmmoMenu : MonoBehaviour
     {
         public static AmmoMenu Instance;
 
-        private static readonly Color Yellow = SulfurConstants.COLOR_SulfurYellow;
-        private static readonly Color Cream = new Color32(236, 222, 192, 255);
-        private static readonly Color Veil = new Color(0.05f, 0.07f, 0.08f, 0.78f);
+        private const int VisibleSlots = 9;
+        private const float SlotW = 56f, SlotH = 55f, Spacing = 8f, IconInset = 17f;
+        private const float CardSize = 112f, CardArt = 96f;
+        private const float StripTop = -CardSize - 88f; // card, name, info, then the slots (numbers sit above them)
 
-        private const int VisibleRows = 7;
-        private const float RowHeight = 46f;
-        private const float Width = 360f;
-
-        private RectTransform panel;
-        private TextMeshProUGUI title, details, more;
-        private readonly List<Row> rows = new List<Row>();
-        private TMP_FontAsset font;
+        private PlayerHUD hud;
+        private RectTransform root, strip;
+        private Image card, cardArt;
+        private TextMeshProUGUI nameText, infoText, posText;
+        private readonly List<Slot> slots = new List<Slot>();
 
         public Weapon Weapon { get; private set; }
         private WorldResources pool;
         private readonly List<AmmoDef> entries = new List<AmmoDef>(); // index 0 = null = regular ammo
         private int index;
 
-        public bool IsOpen => panel != null && panel.gameObject.activeSelf;
+        public bool IsOpen => root != null && root.gameObject.activeSelf;
         public AmmoDef Highlighted => entries.Count > 0 ? entries[index] : null;
+
+        private class Slot
+        {
+            public RectTransform Rt;
+            public Image Frame, Icon, Selected;
+            public TextMeshProUGUI Count;
+        }
 
         // ---------------------------------------------------------------- open / move / close
 
+        /// The menu lives in the current PlayerHUD; null when there is no HUD (menus, loading).
         public static AmmoMenu Get()
         {
             if (Instance != null) return Instance;
-            var go = new GameObject("ImprovisedAmmoMenu");
-            DontDestroyOnLoad(go);
+            var hud = FindAnyObjectByType<PlayerHUD>(FindObjectsInactive.Exclude);
+            if (hud == null) return null;
+            var go = new GameObject("ImprovisedAmmoMenu", typeof(RectTransform));
+            go.transform.SetParent(hud.transform, false);
             Instance = go.AddComponent<AmmoMenu>();
+            Instance.hud = hud;
             Instance.Build();
             return Instance;
         }
@@ -56,10 +69,9 @@ namespace ImprovisedAmmo
             entries.Clear();
             entries.Add(null);
             entries.AddRange(Improvised.Choices(w));
-            var cur = Improvised.Selected(pool);
-            index = Mathf.Max(0, entries.IndexOf(cur));
-            RefreshFont();
-            panel.gameObject.SetActive(true);
+            index = Mathf.Max(0, entries.IndexOf(Improvised.Selected(pool)));
+            transform.SetAsLastSibling();
+            root.gameObject.SetActive(true);
             Redraw();
             Plugin.Sound(UISounds.UI_OptionsSelect);
         }
@@ -77,219 +89,207 @@ namespace ImprovisedAmmo
         public void Close()
         {
             Weapon = null;
-            if (panel != null) panel.gameObject.SetActive(false);
+            if (root != null) root.gameObject.SetActive(false);
         }
 
         // ---------------------------------------------------------------- drawing
 
+        private Color HudColor => hud != null ? hud._lastHUDColor : SulfurConstants.COLOR_SulfurYellow;
+
         private void Redraw()
         {
-            int first = Mathf.Clamp(index - VisibleRows / 2, 0, Mathf.Max(0, entries.Count - VisibleRows));
-            for (int r = 0; r < rows.Count; r++)
-            {
-                int e = first + r;
-                var row = rows[r];
-                row.Root.SetActive(e < entries.Count);
-                if (e >= entries.Count) continue;
-                Fill(row, entries[e], e == index);
-            }
-            int hidden = entries.Count - VisibleRows;
-            more.gameObject.SetActive(hidden > 0);
-            if (hidden > 0)
-                more.text = L.Format("menu.position", index + 1, entries.Count);
+            var color = HudColor;
+            int shown = Mathf.Min(entries.Count, VisibleSlots);
+            int first = Mathf.Clamp(index - VisibleSlots / 2, 0, Mathf.Max(0, entries.Count - VisibleSlots));
+            float total = shown * SlotW + (shown - 1) * Spacing;
 
-            var a = Highlighted;
-            details.text = a == null ? L.Get("menu.regular.hint") : Plugin.Traits(pool, a);
-            float listHeight = Mathf.Min(entries.Count, VisibleRows) * RowHeight;
-            panel.sizeDelta = new Vector2(Width, 44f + listHeight + (hidden > 0 ? 22f : 0f) + 50f);
+            for (int s = 0; s < slots.Count; s++)
+            {
+                var slot = slots[s];
+                int e = first + s;
+                bool used = s < shown;
+                slot.Rt.gameObject.SetActive(used);
+                if (!used) continue;
+                slot.Rt.anchoredPosition = new Vector2(-total / 2f + s * (SlotW + Spacing), 0f);
+                var a = entries[e];
+                bool on = e == index;
+                slot.Icon.sprite = Icon(a);
+                slot.Icon.enabled = slot.Icon.sprite != null;
+                slot.Icon.color = new Color(1f, 1f, 1f, on ? 1f : 0.75f);
+                slot.Frame.color = color;
+                slot.Selected.color = color;
+                slot.Selected.enabled = on;
+                slot.Count.text = Rounds(a).ToString();
+                slot.Count.color = color;
+            }
+
+            var cur = Highlighted;
+            cardArt.sprite = Icon(cur);
+            cardArt.enabled = cardArt.sprite != null;
+            nameText.text = Name(cur);
+            nameText.color = color;
+            infoText.text = cur == null ? L.Get("menu.regular.hint") : Plugin.Traits(pool, cur);
+            posText.gameObject.SetActive(entries.Count > VisibleSlots);
+            posText.text = L.Format("menu.position", index + 1, entries.Count);
+            posText.color = color;
         }
 
-        private void Fill(Row row, AmmoDef a, bool on)
+        private Sprite Icon(AmmoDef a)
         {
-            Sprite icon;
-            string name;
-            int rounds;
             if (a == null)
             {
                 var res = pool.GetAsset();
-                icon = res != null ? res.icon : null;
-                name = L.Get("alert.regular");
-                rounds = Weapon != null && Weapon.owner != null ? Weapon.owner.Stats.GetWorldResource(pool) : 0;
-                row.Damage.text = "100%";
+                return res != null ? res.icon : null;
             }
-            else
-            {
-                var def = a.Id.GetAsset();
-                icon = def != null ? def.artwork : null;
-                name = def != null ? def.LocalizedDisplayName : a.Item;
-                rounds = Improvised.Available(pool, a);
-                row.Damage.text = Mathf.RoundToInt(a.Damage * 100f) + "%";
-            }
-            row.Icon.sprite = icon;
-            row.Icon.enabled = icon != null;
-            row.Name.text = name;
-            row.Rounds.text = "×" + rounds;
-
-            var tint = a?.TintColor;
-            row.Bg.color = on ? new Color(Yellow.r, Yellow.g, Yellow.b, 0.22f) : new Color(0f, 0f, 0f, 0f);
-            foreach (var f in row.Frame) f.color = new Color(Yellow.r, Yellow.g, Yellow.b, on ? 1f : 0f);
-            row.Name.color = on ? Yellow : Cream;
-            row.Rounds.color = on ? Color.white : new Color(Cream.r, Cream.g, Cream.b, 0.75f);
-            row.Damage.color = tint.HasValue ? Color.Lerp(tint.Value, Color.white, 0.35f) : new Color(Cream.r, Cream.g, Cream.b, 0.75f);
-            row.Icon.color = new Color(1f, 1f, 1f, on ? 1f : 0.7f);
+            var def = a.Id.GetAsset();
+            return def != null ? def.artwork : null;
         }
 
-        // ---------------------------------------------------------------- construction
-
-        private class Row
+        private string Name(AmmoDef a)
         {
-            public GameObject Root;
-            public Image Bg, Icon;
-            public Image[] Frame;
-            public TextMeshProUGUI Name, Rounds, Damage;
+            if (a == null) return L.Get("alert.regular");
+            var def = a.Id.GetAsset();
+            return def != null ? def.LocalizedDisplayName : a.Item;
         }
+
+        private int Rounds(AmmoDef a)
+        {
+            if (a != null) return Improvised.Available(pool, a);
+            return Weapon != null && Weapon.owner != null ? Weapon.owner.Stats.GetWorldResource(pool) : 0;
+        }
+
+        // ---------------------------------------------------------------- construction (from the HUD's pieces)
 
         private void Build()
         {
-            var canvas = gameObject.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 500;
-            var scaler = gameObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 1f;
+            var rt = (RectTransform)transform;
+            Stretch(rt);
 
-            var p = new GameObject("Panel", typeof(RectTransform));
-            panel = (RectTransform)p.transform;
-            panel.SetParent(transform, false);
-            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0.5f);
-            panel.pivot = new Vector2(0f, 0.5f);
-            panel.anchoredPosition = new Vector2(120f, 0f); // right of the crosshair
-            var bg = p.AddComponent<Image>();
-            bg.color = Veil;
-            bg.raycastTarget = false;
-            Frame(panel, new Color(Yellow.r, Yellow.g, Yellow.b, 0.8f));
+            // The HUD's own parts to copy from.
+            var gadgetRoot = hud.gadget0Icon != null ? hud.gadget0Icon.transform.parent : null;
+            var slotSprite = gadgetRoot != null ? gadgetRoot.GetComponent<Image>()?.sprite : null;
+            var selectedImg = gadgetRoot != null ? gadgetRoot.Find("SelectedFrame")?.GetComponent<Image>() : null;
+            var selectedSprite = selectedImg != null ? selectedImg.sprite : null;
+            var cardSprite = hud.consumableTooltipBg != null ? hud.consumableTooltipBg.sprite : null;
+            var promptText = hud.consumableTooltipText;
+            var smallText = hud.colorTextElements != null && hud.colorTextElements.Length > 0 ? hud.colorTextElements[0] : promptText;
 
-            title = Text(panel, L.Get("menu.title"), 20, Yellow, TextAlignmentOptions.Left);
-            Place(title.rectTransform, 14f, -8f, -14f, 26f);
-            var line = new GameObject("Line", typeof(RectTransform));
-            var lineRt = (RectTransform)line.transform;
-            lineRt.SetParent(panel, false);
-            Place(lineRt, 14f, -38f, -14f, 1f);
-            line.AddComponent<Image>().color = Yellow;
+            var r = new GameObject("Root", typeof(RectTransform));
+            root = (RectTransform)r.transform;
+            root.SetParent(rt, false);
+            root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
+            root.pivot = new Vector2(0.5f, 0.5f);
+            root.anchoredPosition = new Vector2(0f, -70f); // under the crosshair, where the consumable prompt sits
+            root.sizeDelta = Vector2.zero;
 
-            for (int i = 0; i < VisibleRows; i++)
+            // Card with the highlighted item, exactly the consumable prompt's panel.
+            var c = new GameObject("Card", typeof(RectTransform));
+            var cRt = (RectTransform)c.transform;
+            cRt.SetParent(root, false);
+            Center(cRt, new Vector2(0f, 0f), new Vector2(CardSize, CardSize), new Vector2(0.5f, 1f));
+            card = c.AddComponent<Image>();
+            card.sprite = cardSprite;
+            card.type = Image.Type.Sliced;
+            if (hud.consumableTooltipBg != null) card.pixelsPerUnitMultiplier = hud.consumableTooltipBg.pixelsPerUnitMultiplier;
+            card.raycastTarget = false;
+            var art = new GameObject("ItemArtwork", typeof(RectTransform));
+            var artRt = (RectTransform)art.transform;
+            artRt.SetParent(cRt, false);
+            Center(artRt, Vector2.zero, new Vector2(CardArt, CardArt), new Vector2(0.5f, 0.5f));
+            cardArt = art.AddComponent<Image>();
+            cardArt.preserveAspect = true;
+            cardArt.raycastTarget = false;
+
+            nameText = Text(root, promptText, 28f, TextAlignmentOptions.Top);
+            Center(nameText.rectTransform, new Vector2(0f, -CardSize - 6f), new Vector2(600f, 36f), new Vector2(0.5f, 1f));
+            infoText = Text(root, smallText, 16f, TextAlignmentOptions.Top);
+            infoText.color = Color.white;
+            Center(infoText.rectTransform, new Vector2(0f, -CardSize - 42f), new Vector2(600f, 24f), new Vector2(0.5f, 1f));
+
+            // Row of gadget-style slots.
+            var s = new GameObject("Slots", typeof(RectTransform));
+            strip = (RectTransform)s.transform;
+            strip.SetParent(root, false);
+            Center(strip, new Vector2(0f, StripTop), Vector2.zero, new Vector2(0.5f, 1f));
+            for (int i = 0; i < VisibleSlots; i++)
             {
-                var row = new Row();
-                row.Root = new GameObject("Row" + i, typeof(RectTransform));
-                var rt = (RectTransform)row.Root.transform;
-                rt.SetParent(panel, false);
-                Place(rt, 8f, -44f - i * RowHeight, -8f, RowHeight - 4f);
-                row.Bg = row.Root.AddComponent<Image>();
-                row.Bg.raycastTarget = false;
-                row.Frame = Frame(rt, Yellow);
+                var slot = new Slot();
+                var go = new GameObject("Slot" + i, typeof(RectTransform));
+                slot.Rt = (RectTransform)go.transform;
+                slot.Rt.SetParent(strip, false);
+                slot.Rt.anchorMin = slot.Rt.anchorMax = new Vector2(0.5f, 1f);
+                slot.Rt.pivot = new Vector2(0f, 1f);
+                slot.Rt.sizeDelta = new Vector2(SlotW, SlotH);
 
-                var iconGo = new GameObject("Icon", typeof(RectTransform));
-                var iconRt = (RectTransform)iconGo.transform;
-                iconRt.SetParent(rt, false);
-                iconRt.anchorMin = iconRt.anchorMax = new Vector2(0f, 0.5f);
-                iconRt.pivot = new Vector2(0f, 0.5f);
-                iconRt.sizeDelta = new Vector2(36f, 36f);
-                iconRt.anchoredPosition = new Vector2(6f, 0f);
-                row.Icon = iconGo.AddComponent<Image>();
-                row.Icon.preserveAspect = true;
-                row.Icon.raycastTarget = false;
+                slot.Frame = Img(slot.Rt, "Root", slotSprite, Vector2.zero);
+                slot.Icon = Img(slot.Rt, "Icon", null, new Vector2(-IconInset, -IconInset));
+                slot.Icon.preserveAspect = true;
+                slot.Selected = Img(slot.Rt, "SelectedFrame", selectedSprite, Vector2.zero);
 
-                row.Name = Text(rt, "", 18, Cream, TextAlignmentOptions.Left);
-                Stretch(row.Name.rectTransform, 50f, 0f, -130f, 0f);
-                row.Name.overflowMode = TextOverflowModes.Ellipsis;
-                row.Rounds = Text(rt, "", 18, Cream, TextAlignmentOptions.Right);
-                Stretch(row.Rounds.rectTransform, Width - 16f - 128f, 0f, -60f, 0f);
-                row.Damage = Text(rt, "", 15, Cream, TextAlignmentOptions.Right);
-                Stretch(row.Damage.rectTransform, Width - 16f - 58f, 0f, -8f, 0f);
-                rows.Add(row);
+                slot.Count = Text(slot.Rt, smallText, 14.5f, TextAlignmentOptions.BottomLeft);
+                var cr = slot.Count.rectTransform;
+                cr.anchorMin = cr.anchorMax = new Vector2(0f, 1f);
+                cr.pivot = new Vector2(0f, 0f);
+                cr.anchoredPosition = new Vector2(10.5f, 0f);
+                cr.sizeDelta = new Vector2(SlotW, 18f);
+                slots.Add(slot);
             }
 
-            more = Text(panel, "", 14, new Color(Cream.r, Cream.g, Cream.b, 0.6f), TextAlignmentOptions.Center);
-            details = Text(panel, "", 15, Cream, TextAlignmentOptions.TopLeft);
-            details.textWrappingMode = TextWrappingModes.Normal;
-            // Footer: anchored to the bottom so it follows the panel height.
-            more.rectTransform.anchorMin = new Vector2(0f, 0f);
-            more.rectTransform.anchorMax = new Vector2(1f, 0f);
-            more.rectTransform.pivot = new Vector2(0.5f, 0f);
-            more.rectTransform.sizeDelta = new Vector2(-28f, 20f);
-            more.rectTransform.anchoredPosition = new Vector2(0f, 52f);
-            details.rectTransform.anchorMin = new Vector2(0f, 0f);
-            details.rectTransform.anchorMax = new Vector2(1f, 0f);
-            details.rectTransform.pivot = new Vector2(0.5f, 0f);
-            details.rectTransform.sizeDelta = new Vector2(-28f, 44f);
-            details.rectTransform.anchoredPosition = new Vector2(0f, 6f);
+            posText = Text(root, smallText, 14.5f, TextAlignmentOptions.Top);
+            Center(posText.rectTransform, new Vector2(0f, StripTop - SlotH - 6f), new Vector2(200f, 20f), new Vector2(0.5f, 1f));
 
-            panel.gameObject.SetActive(false);
+            root.gameObject.SetActive(false);
         }
 
-        /// The HUD's font, once the HUD exists.
-        private void RefreshFont()
+        private static Image Img(RectTransform parent, string name, Sprite sprite, Vector2 sizeDelta)
         {
-            if (font != null) return;
-            var counter = FindAnyObjectByType<AmmoCounter>(FindObjectsInactive.Include);
-            if (counter == null || counter.storageText == null) return;
-            font = counter.storageText.font;
-            foreach (var t in GetComponentsInChildren<TextMeshProUGUI>(true)) t.font = font;
+            var go = new GameObject(name, typeof(RectTransform));
+            var r = (RectTransform)go.transform;
+            r.SetParent(parent, false);
+            r.anchorMin = Vector2.zero;
+            r.anchorMax = Vector2.one;
+            r.sizeDelta = sizeDelta;
+            r.anchoredPosition = Vector2.zero;
+            var img = go.AddComponent<Image>();
+            img.sprite = sprite;
+            img.raycastTarget = false;
+            return img;
         }
 
-        private TextMeshProUGUI Text(Transform parent, string s, float size, Color color, TextAlignmentOptions align)
+        /// A text with the look (font, material, style) of one of the HUD's texts.
+        private static TextMeshProUGUI Text(Transform parent, TextMeshProUGUI like, float size, TextAlignmentOptions align)
         {
             var go = new GameObject("Text", typeof(RectTransform));
             go.transform.SetParent(parent, false);
             var t = go.AddComponent<TextMeshProUGUI>();
-            if (font != null) t.font = font;
+            if (like != null)
+            {
+                t.font = like.font;
+                t.fontSharedMaterial = like.fontSharedMaterial;
+                t.fontStyle = like.fontStyle;
+                t.color = like.color;
+            }
             t.fontSize = size;
-            t.color = color;
             t.alignment = align;
-            t.text = s;
             t.raycastTarget = false;
             t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.overflowMode = TextOverflowModes.Overflow;
             return t;
         }
 
-        /// Top-anchored strip: left inset, y from the top, right inset (negative), height.
-        private static void Place(RectTransform r, float left, float top, float right, float height)
+        private static void Center(RectTransform r, Vector2 pos, Vector2 size, Vector2 pivot)
         {
-            r.anchorMin = new Vector2(0f, 1f);
-            r.anchorMax = new Vector2(1f, 1f);
-            r.pivot = new Vector2(0.5f, 1f);
-            r.offsetMin = new Vector2(left, top - height);
-            r.offsetMax = new Vector2(right, top);
+            r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
+            r.pivot = pivot;
+            r.sizeDelta = size;
+            r.anchoredPosition = pos;
         }
 
-        private static void Stretch(RectTransform r, float left, float bottom, float right, float top)
+        private static void Stretch(RectTransform r)
         {
             r.anchorMin = Vector2.zero;
             r.anchorMax = Vector2.one;
-            r.offsetMin = new Vector2(left, bottom);
-            r.offsetMax = new Vector2(right, top);
-        }
-
-        private static Image[] Frame(RectTransform parent, Color color)
-        {
-            var lines = new Image[4];
-            for (int i = 0; i < 4; i++)
-            {
-                var go = new GameObject("Frame", typeof(RectTransform));
-                var r = (RectTransform)go.transform;
-                r.SetParent(parent, false);
-                bool horizontal = i < 2;
-                r.anchorMin = horizontal ? new Vector2(0f, i == 0 ? 1f : 0f) : new Vector2(i == 2 ? 0f : 1f, 0f);
-                r.anchorMax = horizontal ? new Vector2(1f, i == 0 ? 1f : 0f) : new Vector2(i == 2 ? 0f : 1f, 1f);
-                r.sizeDelta = horizontal ? new Vector2(0f, 1f) : new Vector2(1f, 0f);
-                r.anchoredPosition = Vector2.zero;
-                var img = go.AddComponent<Image>();
-                img.color = color;
-                img.raycastTarget = false;
-                lines[i] = img;
-            }
-            return lines;
+            r.offsetMin = r.offsetMax = Vector2.zero;
         }
 
         private void OnDestroy()

@@ -136,8 +136,10 @@ namespace ImprovisedAmmo
         private void OpenMenu()
         {
             if (!CanImprovise(out var w, out var pool)) return;
+            var menu = AmmoMenu.Get();
+            if (menu == null) { Tap(); return; } // no HUD to draw in: behave like a tap
             pendingSwap = null; // the menu decides
-            AmmoMenu.Get().Open(w, pool);
+            menu.Open(w, pool);
         }
 
         private void Commit(AmmoMenu menu)

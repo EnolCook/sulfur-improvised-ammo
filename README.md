@@ -6,12 +6,22 @@
 
 Running dry early on and never firing your gun, or spending every coin on ammo at each trader? Improvised Ammo lets you keep shooting with whatever you carry: rocks, sticks, scrap, mushrooms, potatoes, nuts, salt…
 
-Improvised rounds are weaker than real ammo, but each kind behaves differently. Some situations are worth switching for even when you still have bullets.
+## Who it's for
+
+This is a **beginner-friendly** mod. It's meant for:
+
+- **New players** still learning to manage their ammo, who end up with an empty gun two rooms into a run.
+- **Players who'd rather not farm ammo** between runs, and want another way to keep their gun fed.
+- **Players less at ease with melee**, who still want to use their pistol instead of being forced into close combat.
+
+If you already know SULFUR well, or you're deep into your runs with plenty of ammo and good weapons, this mod probably isn't for you: improvised rounds are deliberately weaker than real ammo and won't change much for you.
+
+Each kind behaves differently (poison, knockback, ricochets, arcs…), so even with a few bullets left some situations are worth switching for.
 
 ## How it works
 
 - **Automatic fallback.** When a weapon's real ammo pool is empty, reloading loads the first improvised ammo you carry. The most common items go first, so your rare ones stay in the bag.
-- **Ammo menu.** Hold **B**: a list shows regular ammo and every improvised ammo the held weapon can load, with icon, rounds available and damage, plus the effects of the highlighted one. Scroll with the mouse wheel (it doesn't switch weapons while the menu is open) and release B to load your pick. Nothing is used until you release.
+- **Ammo menu.** Hold **B**: a row of HUD slots under the crosshair shows regular ammo and every improvised ammo the held weapon can load, with the rounds available, and the highlighted one's name, damage and effects. Scroll with the mouse wheel (it doesn't switch weapons while the menu is open) and release B to load your pick. Nothing is used until you release.
 - **Quick cycle.** Tap **B** to go to the next ammo instead. A message shows each choice, how many rounds per item, its damage and its effects. The magazine is only swapped once you stop tapping (0.8 s), so tapping past an ammo doesn't use one of those items.
 - **One item, several rounds.** A rock gives 5 rounds, a Velvet Bell 15, a bag of rice 30. Bigger calibers eat more material: 5.56 ×0.8, 7.62 ×0.6, 12 gauge ×0.5, .50 BMG ×0.25. Energy weapons are not affected.
 - **An item loaded is an item spent.** Reloading takes the whole item out of your backpack straight away; the rounds it doesn't fit in the magazine wait in a loose improvised stock. A half-shot mushroom can't go back into a recipe. The next reloads use that stock first, and only take a new item when it runs out: with 15 rounds per Velvet Bell and an 8-round pistol, the first reload eats one mushroom and keeps 7 rounds aside, the second uses those 7 and eats the next one.
