@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2
+
+Fixed: loading your last item of an improvised ammo (all its rounds fitting in the magazine) switched the HUD back to the regular ammo icon at the end of the reload, as if the item had been wasted. The rounds were in the magazine all along; the HUD now keeps showing the improvised ammo (stock 0) until they're fired.
+
 ## 0.6.1
 
 Fixed: after a level change (or loading a save) a weapon that was loaded with improvised rounds spawned with an empty magazine and had to be reloaded. Its magazine now comes back as it was.

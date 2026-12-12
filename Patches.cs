@@ -173,7 +173,9 @@ namespace ImprovisedAmmo
         }
     }
 
-    /// HUD: shows the improvised stock and the item's icon, tinted, instead of the real pool.
+    /// HUD: shows the improvised stock and the item's icon, tinted, instead of the real pool. The improvised ammo
+    /// shown is what the next reload uses, or, once that stock is spent, what is still in the magazine (so loading
+    /// your last item doesn't flip the HUD back to regular ammo while you're still firing it).
     [HarmonyPatch(typeof(AmmoCounter))]
     internal static class HudPatches
     {
@@ -189,6 +191,11 @@ namespace ImprovisedAmmo
         {
             var w = HeldWeapon;
             var a = w != null ? Improvised.Current(w) : null;
+            if (a == null && w != null && Improvised.PoolOf(w) != WorldResources.None)
+            {
+                Improvised.Clamp(w);
+                a = Improvised.Top(w);
+            }
             var text = __instance.storageText;
             if (text != null && !textColor.ContainsKey(__instance)) textColor[__instance] = text.color;
 
