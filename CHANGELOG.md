@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+Rebalanced on the game's own data. Damage and rounds per item now follow how common each item really is (loot tables and level placements): abundant items give a few weak shots, rare ones hit harder than real ammo. Effects follow what the game says about each item: the False Sulfcap poisons (not the Velvet Bell, which no longer has an effect), Rödsopp shocks, black pepper burns, rice roots. New: Flour, Banana peel, Black Pepper, Used Rubber. Auto fallback spends the most common items first. Cycling with B now only selects; the magazine is swapped once you stop pressing (`SwapDelay`, 0.8 s), so scrolling through your ammo no longer uses one item of each kind. Your old ammo file is kept as `.v2.bak` and replaced by the new defaults.
+
 ## 0.2.0
 
 Improvised ammo is no longer just Velvet Bells: 27 common resources (junk, mushrooms, food) can be loaded, each with its own behaviour built from the game's own effects (stun, poison, burn, fear, blind, root, wet, oil, charm, ricochets, piercing, arcing shots, arrow and mud-ball visuals). Works with 9mm, 5.56, 7.62, 12 gauge and .50 BMG weapons, with fewer rounds per item for bigger calibers. B now cycles through the ammo you carry. The ammo table is a JSON file you can edit. The improvised stock is now saved with your inventory and survives level changes and reloads; improvised rounds left in a magazine are never turned into real ammo.

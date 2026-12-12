@@ -44,7 +44,25 @@ The game saves the carried ammo pools and the inventory together in `GameManager
 
 ## Data
 
-The ammo table (`AmmoTable.Defaults()`, written to `BepInEx/config/enol.sulfur.improvisedammo.ammo.json`) lists 27 common items. Every item is quality Common and their base price is 4 to 120 (read from the game's `ItemDefinition` assets). Bump `AmmoTable.CurrentVersion` when the format changes: older files are then kept as `.bak` and the defaults are rewritten.
+The ammo table (`AmmoTable.Defaults()`, written to `BepInEx/config/enol.sulfur.improvisedammo.ammo.json`) lists 31 items. Bump `AmmoTable.CurrentVersion` when the format changes: older files are then kept as `.bak` and the defaults are rewritten.
+
+### How the defaults were balanced (0.3.0)
+
+Rarity comes from the game's data, extracted with the scripts in `../tools` (UnityPy, local only):
+
+- `dump_loot.py`: every `LootTable` asset with its weights. `Loot_Scavenge_<biome>` is what containers give; each item's share per biome is weight / table total. Sticks, rocks and potatoes are in almost every biome; nuts and berries only in the forest, seaweed and rice in the fortress, the fatberg in the sewers.
+- `dump_placements.py`: references from the room prefab bundles (`rooms_*`) to items and loot tables: `lootItem` in room loot lists, `staticItem` on placed `Pickup`s, `organItems` for enemy organ drops. Counts: Stick 3184, Bone 1248 (organ), Rock 843, Velvet Bell 646 (caves, sewers), Cactus 609 (desert), Rödsopp 527 (forest, bridge), Egg 70, False Sulfcap 55, Mycota Squamata 18, Beans 16.
+- Base price (`ItemDefinition.basePrice`) breaks ties: Mycota Squamata 120, Beans 120, Used Rubber 150.
+
+Tiers and value per item (rounds × damage, in normal shots): abundant ~5, common ~8, uncommon ~11, rare ~15. Heavy items (potato, egg, kidney stone, fatberg, beans, Mycota) spend it in a few hits above 100 %; powders and grains in many weak shots.
+
+Effects come from `dump_full.py` (full `ItemDefinition` typetree): `addStatusOnConsume` (False Sulfcap, Fatberg Chunk and Used Rubber poison the eater: poison on hit), `buffsOnConsume` (Black Pepper gives frost resistance: burn; Rice gives -movement speed: root), otherwise the item's flavor text (Rödsopp "stings, metallic": shock; Flour/Sawdust powder: blind; Banana peel "slippery": oil; Snail "slimey": wet). Velvet Bell only heals a little when eaten, so it has no effect. Heavy impacts stun and the egg splat blinds as plain physics.
+
+## Consumption
+
+`Improvised.Take` removes whole items from the backpack at reload time, before any shot; the rounds that don't fit in the magazine go to the loose stock. A partly shot item is already gone from the inventory, so it can't be cooked or eaten afterwards. Later reloads draw from the loose stock first.
+
+The cycle key only changes the selection; `Plugin.FinishPendingSwap` unloads and reloads `SwapDelay` seconds after the last press, if the same weapon is still held. Before 0.3.0 every press reloaded at once, so scrolling through the list ate one item of each kind on the way (the rounds went to the stock, but the items were gone).
 
 ## Known gaps
 

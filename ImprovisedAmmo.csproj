@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>ImprovisedAmmo</AssemblyName>
+    <Version>0.3.0</Version>
     <RootNamespace>ImprovisedAmmo</RootNamespace>
-    <ThunderstoreName>Improvised_Ammo</ThunderstoreName>
     <PluginGuid>enol.sulfur.improvisedammo</PluginGuid>
     <PluginDisplayName>Improvised Ammo</PluginDisplayName>
   </PropertyGroup>
