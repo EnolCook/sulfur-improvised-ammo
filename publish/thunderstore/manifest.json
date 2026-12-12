@@ -1,0 +1,8 @@
+{
+  "name": "Improvised_Ammo",
+  "website_url": "https://github.com/EnolCook/sulfur-improvised-ammo",
+  "description": "Out of ammo? Shoot what you carry: rocks, sticks, mushrooms, potatoes, nuts, salt... 31 improvised ammo types, balanced on rarity, effects matching the game's own items. Auto fallback or cycle key.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305"
+  ]
+}

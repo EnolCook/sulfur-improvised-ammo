@@ -1,32 +1,80 @@
-<img src="thunderstore/icon.png" width="128" align="right" alt="Improvised Ammo icon">
-
 # Improvised Ammo
 
-A [BepInEx](https://github.com/BepInEx/BepInEx) mod for [SULFUR](https://store.steampowered.com/app/2124120/) that lets you keep shooting when you run out of ammo: rocks, sticks, mushrooms, potatoes and other common resources become improvised rounds, each with its own effect.
+Running dry early on and never firing your gun, or spending every coin on ammo at each trader? Improvised Ammo lets you keep shooting with whatever you carry: rocks, sticks, scrap, mushrooms, potatoes, nuts, salt…
 
-The player-facing description, settings and credits are in [thunderstore/README.md](thunderstore/README.md), which is also the mod page on Thunderstore.
+Improvised rounds are weaker than real ammo, but each kind behaves differently. Some situations are worth switching for even when you still have bullets.
 
-## Install
+## How it works
 
-With a mod manager (Gale, r2modman), install it from Thunderstore. To install by hand, put `ImprovisedAmmo.dll` in `BepInEx/plugins/` on top of BepInExPack 5.4.2305.
+- **Automatic fallback.** When a weapon's real ammo pool is empty, reloading loads the first improvised ammo you carry. Junk comes first, then mushrooms, then food, so you don't shoot your dinner by accident.
+- **Cycle key.** Press **B** to cycle the held weapon through regular ammo and every improvised ammo you carry. The magazine is swapped on the spot and a message shows what you loaded, how many rounds per item, its damage and its effects.
+- **One item, several rounds.** A rock gives 6 rounds, a Velvet Bell 15, a handful of rice 30. Bigger calibers eat more material: 5.56 ×0.8, 7.62 ×0.6, 12 gauge ×0.5, .50 BMG ×0.25. Energy weapons are not affected.
+- **No ammo farming.** Unloading improvised rounds puts them back in a loose improvised stock. They never turn into real ammo.
+- **Saved with your run.** Your improvised stock is saved with your inventory and follows you between levels. Rounds still in a magazine are saved back into the stock, so a reloaded save never turns them into real ammo. Dropping, selling or scrapping a weapon puts its improvised rounds back in the stock. Death follows the game's rules for your difficulty: lost when your carried ammo is lost.
+- **Clear HUD.** While improvised rounds are in use, the ammo counter shows the improvised stock with the item's icon, tinted to its colour.
 
-## Build
+## The ammo
 
-Requirements: .NET SDK 6+ and SULFUR installed. BepInEx is taken from a Gale profile.
+Effects use the game's own on-hit statuses (the same ones as enchantments), so they combine with your build. For example, wet targets take more from electric weapons.
 
-```
-dotnet build                     # Debug: also copies the DLL to <BepInEx>/plugins/Improvised_Ammo-dev
-dotnet build -p:NoDeploy=true    # build only
-python scripts/package.py        # Release build + Thunderstore zip in dist/
-```
+| Item | Rounds (9mm) | Damage | Effect |
+|---|---|---|---|
+| Rock | 6 | 60 % | stun 15 %, heavy knockback, arcs, mud-ball shot |
+| Stick | 4 | 70 % | pierces, arcs, flies like an arrow |
+| Metal Scrap | 6 | 80 % | ricochets once |
+| Bone | 4 | 65 % | pierces, fear 10 % |
+| Rubber | 10 | 30 % | ricochets 3×, knockback |
+| Salt | 15 | 30 % | fear 15 % (rock salt) |
+| Sawdust | 20 | 20 % | blind 15 % |
+| Paper | 10 | 20 % | wet 50 % (spitballs) |
+| Kidney Stone | 3 | 90 % | stun 25 % |
+| Fatberg Chunk | 6 | 40 % | oily 60 %, arcs |
+| Velvet Bell | 15 | 40 % | poison 25 % |
+| Rödsopp | 12 | 40 % | burn 20 % |
+| False Sulfcap | 10 | 45 % | charm 4 % |
+| Mycota Squamata | 10 | 50 % | root 30 % |
+| Potato | 5 | 80 % | stun 15 %, huge knockback, arcs |
+| Pine nuts / Peanut / Hazelnut / Walnut | 20 / 15 / 10 / 8 | 30–50 % | small, fast |
+| Beans | 12 | 30 % | beanbag knockback |
+| Rice | 30 | 15 % | birdshot |
+| Berries | 15 | 25 % | wet 60 % |
+| Egg | 4 | 30 % | blind 40 %, arcs, snowball-like splat |
+| Snail | 6 | 30 % | root 25 % |
+| Earthworm | 6 | 25 % | wet 50 % |
+| Cactus | 6 | 50 % | pierces, poison 10 % |
+| Seaweed | 8 | 30 % | wet 80 % |
 
-Paths default to Steam's SULFUR folder and Gale's Default profile. Override them with `-p:SulfurDir=...` and `-p:BepInExDir=...`.
+Damage is relative to the weapon's own shot. Shot speed also changes per item: rocks and potatoes are slow and heavy, nuts and salt are close to a real bullet.
 
-- The version lives in `thunderstore/manifest.json` only. The build feeds it to the assembly and to the generated `PluginInfo` class.
-- `scripts/make_icons.py` rebuilds the icon from the game's own sprites (`pip install UnityPy pillow`).
+## Configuration
 
-Technical notes: [docs/NOTES.md](docs/NOTES.md).
+`BepInEx/config/enol.sulfur.improvisedammo.cfg` (or Gale's config editor):
 
-## License
+| Setting | Default | |
+|---|---|---|
+| Controls / CycleKey | `B` | Cycle regular / improvised ammo. |
+| Gameplay / AutoFallback | `true` | Load improvised rounds automatically when the real pool is empty. |
+| Gameplay / SwapMagazineOnCycle | `true` | Unload and reload when cycling. |
 
-MIT. Unofficial fan mod, not affiliated with Perfect Random. Game names and art belong to their owners.
+The ammo list itself is in `BepInEx/config/enol.sulfur.improvisedammo.ammo.json`, written on first launch. You can add any item (by its internal `Item_...` name), remove some, or tune:
+
+- `Rounds`, `Damage`, `Speed`
+- `Gravity` (0 = straight, 1 = full arc), `Knockback`, `Size`
+- `Bounces`, `Pierce`
+- `OnHit`: a game attribute such as `ProjectileApplyPoison`, `ProjectileApplyFire`, `ProjectileApplyFrost`, `ProjectileApplyStun`, `ProjectileApplyElectricity`…
+- `OnHitChance` (%), `OnHitStrength`
+- `Visual`: `Arrow`, `MudBall`, `Snowball` or `Sludge`
+- `Tint`: `#RRGGBB`
+- `Pools`: limit an entry to some calibers.
+
+Entry order is the auto-fallback priority. Pools and their rounds multipliers are in `Pools`. Delete the file to get the defaults back.
+
+## Known limitations
+
+- A few weapons with their own firing logic (Mowlock, Neuraxis F22, Termite) don't get the improvised damage and effects yet.
+
+## Compatibility
+
+Standalone, no other mod required. Made to sit alongside other mods, including [Quick Cookbook](https://github.com/EnolCook/sulfur-quick-cookbook).
+
+Unofficial fan mod, not affiliated with Perfect Random.
