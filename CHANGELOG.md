@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- Fixed: the ammo choice was shared by every weapon of the same caliber, so switching to your other 9mm gun kept showing the improvised stock while it fired normal bullets. Each weapon now keeps its own choice (saved with the run, by equipment slot).
+- The regular ammo slot in the ammo menu uses the game's ammo box artwork instead of the tiny HUD icon.
+
 ## 0.5.0
 
 68 improvised ammo types instead of 31. New: Swing-Ding and Karl-Oskar mushrooms, chicken (raw poisons, Nashville Hot burns), herbs, frog leg, butter, bark, cleaning junk, Green Glob, robot parts, and body parts from corpses (skins, flesh, eyes, organs). Body and machine parts come last in the automatic fallback, cheapest first; the precious ones (control unit, tongue, kidney, bladder, pancreas, human eye, brain, heart) are only loaded when you pick them. They hit harder and carry the strongest effects, like fear (eye) and charm (heart). Your ammo file is replaced by the new defaults (old one kept as `.v3.bak`).

@@ -117,7 +117,7 @@ namespace ImprovisedAmmo
             if (w == null) return false;
             pool = Improvised.PoolOf(w);
             if (pool == WorldResources.None) return false;
-            if (Improvised.Choices(w).Count == 0 && Improvised.Selected(pool) == null)
+            if (Improvised.Choices(w).Count == 0 && Improvised.Selected(w) == null)
             {
                 StaticInstance<UIManager>.Instance?.ShowSmallAlert(L.Get("alert.none"));
                 return false;
@@ -149,8 +149,8 @@ namespace ImprovisedAmmo
             menu.Close();
             var pool = Improvised.PoolOf(w);
             if (pool == WorldResources.None) return;
-            bool changed = !ReferenceEquals(Improvised.Selected(pool), pick);
-            Improvised.Select(pool, pick);
+            bool changed = !ReferenceEquals(Improvised.Selected(w), pick);
+            Improvised.Select(w, pick);
             if (!changed) return;
             Sound(UISounds.UI_SelectClick);
             StaticInstance<UIManager>.Instance?.ShowSmallAlert(pick == null ? L.Get("alert.regular") : Describe(pool, pick));

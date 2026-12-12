@@ -69,7 +69,7 @@ namespace ImprovisedAmmo
             entries.Clear();
             entries.Add(null);
             entries.AddRange(Improvised.Choices(w));
-            index = Mathf.Max(0, entries.IndexOf(Improvised.Selected(pool)));
+            index = Mathf.Max(0, entries.IndexOf(Improvised.Selected(w)));
             transform.SetAsLastSibling();
             root.gameObject.SetActive(true);
             Redraw();
@@ -136,13 +136,32 @@ namespace ImprovisedAmmo
 
         private Sprite Icon(AmmoDef a)
         {
-            if (a == null)
-            {
-                var res = pool.GetAsset();
-                return res != null ? res.icon : null;
-            }
+            if (a == null) return RegularIcon(pool);
             var def = a.Id.GetAsset();
             return def != null ? def.artwork : null;
+        }
+
+        /// The caliber's ammo box artwork (item "Ammo_9mm" etc.), the tiny HUD resource icon only as a fallback.
+        private static readonly Dictionary<WorldResources, Sprite> regularIcons = new Dictionary<WorldResources, Sprite>();
+
+        private static Sprite RegularIcon(WorldResources pool)
+        {
+            if (regularIcons.TryGetValue(pool, out var cached) && cached != null) return cached;
+            Sprite sprite = null;
+            var field = typeof(PerfectRandom.Sulfur.Core.ItemIds).GetField(pool.ToString().Replace("Resource_", ""),
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            if (field != null && field.GetValue(null) is PerfectRandom.Sulfur.Core.ItemId id && id.IsValid)
+            {
+                var def = id.GetAsset();
+                if (def != null) sprite = def.artwork;
+            }
+            if (sprite == null)
+            {
+                var res = pool.GetAsset();
+                sprite = res != null ? res.icon : null;
+            }
+            regularIcons[pool] = sprite;
+            return sprite;
         }
 
         private string Name(AmmoDef a)

@@ -8,7 +8,7 @@ using PerfectRandom.Sulfur.Core.Weapons;
 namespace ImprovisedAmmo
 {
     /// Improvised rounds state.
-    ///  - Selected: per ammo pool, the improvised ammo the player chose with the toggle key (null = regular).
+    ///  - Selected: per weapon, the improvised ammo the player chose for it (null = regular). Saved by equipment slot.
     ///  - Loose rounds: per pool and item, rounds left over from an item or unloaded from a magazine.
     ///  - Magazine segments: per weapon item, which improvised rounds sit on top of the magazine, in order.
     ///    They fire first and go back to the loose pool when unloaded, never to the real ammo pool.
@@ -16,7 +16,9 @@ namespace ImprovisedAmmo
     {
         public static AmmoTable Table;
 
-        private static readonly Dictionary<WorldResources, AmmoDef> selected = new Dictionary<WorldResources, AmmoDef>();
+        private static readonly Dictionary<InventoryItem, AmmoDef> selected = new Dictionary<InventoryItem, AmmoDef>();
+        /// Choices read from a save, by equipment slot, adopted by the weapon found in that slot on first use.
+        private static readonly Dictionary<InventorySlot, AmmoDef> savedChoices = new Dictionary<InventorySlot, AmmoDef>();
         private static readonly Dictionary<(WorldResources, ItemId), int> loose = new Dictionary<(WorldResources, ItemId), int>();
         private static readonly Dictionary<InventoryItem, List<Segment>> mags = new Dictionary<InventoryItem, List<Segment>>();
 
@@ -49,7 +51,19 @@ namespace ImprovisedAmmo
             return items * Table.RoundsPerItem(pool, a) + Loose(pool, a);
         }
 
-        public static AmmoDef Selected(WorldResources pool) => selected.TryGetValue(pool, out var a) ? a : null;
+        public static AmmoDef Selected(Weapon w)
+        {
+            var item = w != null ? w.inventoryItem : null;
+            if (item == null) return null;
+            if (selected.TryGetValue(item, out var a)) return a;
+            var slot = item.paperdollSlot != null ? item.paperdollSlot.exactSlot : InventorySlot.None;
+            if (slot != InventorySlot.None && savedChoices.TryGetValue(slot, out a))
+            {
+                savedChoices.Remove(slot);
+                if (a != null && Table.Accepts(PoolOf(w), a)) { selected[item] = a; return a; }
+            }
+            return null;
+        }
 
         /// The improvised ammo a reload of this weapon would use right now, or null for regular ammo.
         public static AmmoDef Current(Weapon w)
@@ -57,7 +71,7 @@ namespace ImprovisedAmmo
             var pool = PoolOf(w);
             if (pool == WorldResources.None) return null;
 
-            var pick = Selected(pool);
+            var pick = Selected(w);
             if (pick != null && Available(pool, pick) > 0) return pick;
 
             if (!Plugin.AutoFallback.Value || w.owner.Stats.GetWorldResource(pool) > 0) return null;
@@ -85,17 +99,19 @@ namespace ImprovisedAmmo
             var pool = PoolOf(w);
             if (pool == WorldResources.None) return null;
             var choices = Choices(w);
-            var cur = Selected(pool);
+            var cur = Selected(w);
             int i = cur == null ? -1 : choices.IndexOf(cur);
             var next = i + 1 < choices.Count ? choices[i + 1] : null;
-            if (next == null) selected.Remove(pool); else selected[pool] = next;
+            Select(w, next);
             return next;
         }
 
         /// Direct pick from the ammo menu (null = regular).
-        public static void Select(WorldResources pool, AmmoDef a)
+        public static void Select(Weapon w, AmmoDef a)
         {
-            if (a == null) selected.Remove(pool); else selected[pool] = a;
+            var item = w != null ? w.inventoryItem : null;
+            if (item == null) return;
+            if (a == null) selected.Remove(item); else selected[item] = a;
         }
 
         // ------------------------------------------------------------------ rounds
@@ -188,6 +204,7 @@ namespace ImprovisedAmmo
         // magazines, so a reloaded save never turns them into real ammo.
 
         private const string RecordPrefix = "ImprovisedAmmo:";
+        private const string ChoicePrefix = RecordPrefix + "choice:"; // "ImprovisedAmmo:choice:<slot>:<item>" -> 1
 
         public static void WriteTo(IDictionary<string, int> records)
         {
@@ -207,6 +224,17 @@ namespace ImprovisedAmmo
             foreach (var key in records.Keys) if (key.StartsWith(RecordPrefix)) stale.Add(key);
             foreach (var key in stale) records.Remove(key);
 
+            foreach (var kv in selected)
+            {
+                var item = kv.Key;
+                if (item == null || kv.Value == null || item.paperdollSlot == null) continue;
+                var slot = item.paperdollSlot.exactSlot;
+                if (slot != InventorySlot.None) records[ChoicePrefix + slot + ":" + kv.Value.Item] = 1;
+            }
+            foreach (var kv in savedChoices) // not picked up yet this level
+                if (kv.Value != null && !records.ContainsKey(ChoicePrefix + kv.Key + ":" + kv.Value.Item))
+                    records[ChoicePrefix + kv.Key + ":" + kv.Value.Item] = 1;
+
             foreach (var kv in total)
             {
                 if (kv.Value <= 0) continue;
@@ -220,8 +248,20 @@ namespace ImprovisedAmmo
         {
             loose.Clear();
             mags.Clear(); // the saved magazines hold real rounds only
+            selected.Clear();
+            savedChoices.Clear();
             foreach (var kv in records)
             {
+                if (kv.Key.StartsWith(ChoicePrefix))
+                {
+                    var c = kv.Key.Substring(ChoicePrefix.Length).Split(':');
+                    if (c.Length == 2 && System.Enum.TryParse(c[0], out InventorySlot slot))
+                    {
+                        var pick = Table.Ammo.Find(a => a.Item == c[1]);
+                        if (pick != null) savedChoices[slot] = pick;
+                    }
+                    continue;
+                }
                 if (!kv.Key.StartsWith(RecordPrefix) || kv.Value <= 0) continue;
                 var parts = kv.Key.Substring(RecordPrefix.Length).Split(':');
                 if (parts.Length != 2 || !System.Enum.TryParse(parts[0], out WorldResources pool)) continue;
@@ -239,6 +279,8 @@ namespace ImprovisedAmmo
         {
             loose.Clear();
             mags.Clear();
+            selected.Clear();
+            savedChoices.Clear();
         }
 
         /// The game wiped the carried ammo pools (death on Medium/Hard): the pouch goes the same way.

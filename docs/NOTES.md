@@ -43,9 +43,13 @@ The game saves the carried ammo pools and the inventory together in `GameManager
 | `LootManager.ClearAllResources` (postfix) | Medium/Hard death empties the ammo pools: the loose stock too. Kept weapons keep their magazines, like the game. |
 | `GameManager.ClearPlayerInventoryAndResources` (postfix) | Hardcore death: everything, and the save keys. |
 
+## Ammo choice
+
+`Improvised.Selected(Weapon)` is keyed by the weapon's `InventoryItem` (until 0.5.0 it was per ammo pool, which leaked the choice to every weapon of that caliber). Saved as `ImprovisedAmmo:choice:<InventorySlot>:<Item_X> -> 1` in `PLAYER_RECORDS`; after a load the choice waits in `savedChoices` and is adopted by the weapon found in that `paperdollSlot.exactSlot` the first time it is queried.
+
 ## Ammo menu
 
-`AmmoMenu` is created inside the live `PlayerHUD` (so it follows the HUD scale, colour and visibility) and copies its parts at runtime: the gadget slot sprites (`gadget0Icon`'s parent `UIGadgetHUDSlot` and its `SelectedFrame` `UIGadgetHUDSlotSelected`, 56x55, icon inset 17, number above at size 14.5), the consumable prompt's sliced `ItemDescriptionPanel` card (`consumableTooltipBg`, 112 with 96 artwork) and its 28-pt text, `colorTextElements[0]` for the small texts, and `_lastHUDColor` for the tint. Layout taken from the PlayerHUD prefab (`tools/dump_ui_prefab.py ... consumableTooltipBg`).
+`AmmoMenu` is created inside the live `PlayerHUD` (so it follows the HUD scale, colour and visibility) and copies its parts at runtime: the gadget slot sprites (`gadget0Icon`'s parent `UIGadgetHUDSlot` and its `SelectedFrame` `UIGadgetHUDSlotSelected`, 56x55, icon inset 17, number above at size 14.5), the consumable prompt's sliced `ItemDescriptionPanel` card (`consumableTooltipBg`, 112 with 96 artwork) and its 28-pt text, `colorTextElements[0]` for the small texts, and `_lastHUDColor` for the tint. The regular ammo slot shows the caliber's ammo box item artwork (`ItemIds.Ammo_9mm` → `AmmoSmall` 112x92, 12ga → `AmmoShotgun`, 5.56 → `AmmoMedium`, 7.62 → `AmmoLarge`, .50 → `Item_Ammo_Sniper`); the `WorldResource.icon` HUD sprites are 16-25 px wide. Layout taken from the PlayerHUD prefab (`tools/dump_ui_prefab.py ... consumableTooltipBg`).
 
 ## Other mods
 
