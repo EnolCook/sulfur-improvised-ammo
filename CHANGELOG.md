@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+Ammo menu: hold **B** to open a list of everything the held weapon can load (regular ammo, then each improvised ammo with its icon, rounds and damage), scroll with the mouse wheel and release B to load the highlighted one. The wheel doesn't switch weapons while the menu is open. A quick tap on B still cycles to the next ammo. Hold time set by `Controls / HoldForMenu` (0.25 s, 0 = no menu).
+
 ## 0.3.1
 
 With [Battle Improvements](https://thunderstore.io/c/sulfur/p/ryuka_labs/BattleImprovements_fix/) installed, its damage numbers now name the improvised item you fired ("Velvet Bell 42") instead of the weapon's caliber ("Normal 9mm Bullet 42"). Can be turned off with `Compatibility / BattleImprovementsLabels`.

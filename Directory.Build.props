@@ -30,6 +30,7 @@
     <Reference Include="Sonity.Public.Runtime"><HintPath>$(SulfurManaged)\Sonity.Public.Runtime.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.TextMeshPro"><HintPath>$(SulfurManaged)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.InputSystem"><HintPath>$(SulfurManaged)\Unity.InputSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="CharacterMovementFundamentals"><HintPath>$(SulfurManaged)\CharacterMovementFundamentals.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.Collections"><HintPath>$(SulfurManaged)\Unity.Collections.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.Mathematics"><HintPath>$(SulfurManaged)\Unity.Mathematics.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.Entities"><HintPath>$(SulfurManaged)\Unity.Entities.dll</HintPath><Private>false</Private></Reference>

@@ -11,7 +11,8 @@ Improvised rounds are weaker than real ammo, but each kind behaves differently. 
 ## How it works
 
 - **Automatic fallback.** When a weapon's real ammo pool is empty, reloading loads the first improvised ammo you carry. The most common items go first, so your rare ones stay in the bag.
-- **Cycle key.** Press **B** to cycle the held weapon through regular ammo and every improvised ammo you carry. A message shows each choice, how many rounds per item, its damage and its effects. The magazine is only swapped once you stop pressing (0.8 s), so scrolling past an ammo doesn't use one of those items.
+- **Ammo menu.** Hold **B**: a list shows regular ammo and every improvised ammo the held weapon can load, with icon, rounds available and damage, plus the effects of the highlighted one. Scroll with the mouse wheel (it doesn't switch weapons while the menu is open) and release B to load your pick. Nothing is used until you release.
+- **Quick cycle.** Tap **B** to go to the next ammo instead. A message shows each choice, how many rounds per item, its damage and its effects. The magazine is only swapped once you stop tapping (0.8 s), so tapping past an ammo doesn't use one of those items.
 - **One item, several rounds.** A rock gives 5 rounds, a Velvet Bell 15, a bag of rice 30. Bigger calibers eat more material: 5.56 ×0.8, 7.62 ×0.6, 12 gauge ×0.5, .50 BMG ×0.25. Energy weapons are not affected.
 - **An item loaded is an item spent.** Reloading takes the whole item out of your backpack straight away; the rounds it doesn't fit in the magazine wait in a loose improvised stock. A half-shot mushroom can't go back into a recipe. The next reloads use that stock first, and only take a new item when it runs out: with 15 rounds per Velvet Bell and an 8-round pistol, the first reload eats one mushroom and keeps 7 rounds aside, the second uses those 7 and eats the next one.
 - **Switching ammo loses nothing.** Swapping to another ammo puts the rounds left in the magazine back in that stock, ready for the next time you pick it.
@@ -64,7 +65,8 @@ Damage is relative to the weapon's own shot. Shot speed also changes per item: r
 
 | Setting | Default | |
 |---|---|---|
-| Controls / CycleKey | `B` | Cycle regular / improvised ammo. |
+| Controls / CycleKey | `B` | Tap: next ammo. Hold: ammo menu. |
+| Controls / HoldForMenu | `0.25` | Seconds to hold the key before the menu opens. `0` = no menu, the key only cycles. |
 | Gameplay / AutoFallback | `true` | Load improvised rounds automatically when the real pool is empty. |
 | Gameplay / SwapMagazineOnCycle | `true` | Unload and reload when cycling. |
 | Gameplay / SwapDelay | `0.8` | Seconds after the last cycle key press before the magazine is swapped. |

@@ -25,6 +25,7 @@
 | `Weapon.GetDamage` (postfix) | Damage multiplier for flagged shots. |
 | `ProjectileSystem.StartProjectile` (prefix) | Applies the round's behaviour and look. |
 | `Weapon.OnUnselected` (postfix) | Clears the shot flag. |
+| `InputReader.SelectByScroll` (prefix) | While the ammo menu (`AmmoMenu`) is open, the wheel moves its highlight and the weapon switch is skipped. Reads the same `mouseScrollMultiplier` as the game, so "invert scroll" applies to the menu too. |
 | `AmmoCounter.SetStorageAmount` (prefix) | The HUD shows the improvised stock, the item icon and its tint. |
 
 ### Persistence (`SavePatches.cs`)

@@ -92,6 +92,12 @@ namespace ImprovisedAmmo
             return next;
         }
 
+        /// Direct pick from the ammo menu (null = regular).
+        public static void Select(WorldResources pool, AmmoDef a)
+        {
+            if (a == null) selected.Remove(pool); else selected[pool] = a;
+        }
+
         // ------------------------------------------------------------------ rounds
 
         /// Take up to n rounds of a, eating items from the backpack as needed.

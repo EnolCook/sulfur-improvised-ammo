@@ -162,6 +162,17 @@ namespace ImprovisedAmmo
         }
     }
 
+    /// While the ammo menu is open the wheel moves its highlight instead of switching weapons.
+    [HarmonyPatch(typeof(PerfectRandom.Sulfur.Core.Input.InputReader), nameof(PerfectRandom.Sulfur.Core.Input.InputReader.SelectByScroll))]
+    internal static class ScrollPatch
+    {
+        private static bool Prefix(PerfectRandom.Sulfur.Core.Input.InputReader __instance, UnityEngine.InputSystem.InputAction.CallbackContext context)
+        {
+            float y = context.ReadValue<Vector2>().y * __instance.mouseScrollMultiplier;
+            return !Plugin.MenuScroll(y);
+        }
+    }
+
     /// HUD: shows the improvised stock and the item's icon, tinted, instead of the real pool.
     [HarmonyPatch(typeof(AmmoCounter))]
     internal static class HudPatches
