@@ -1,0 +1,9 @@
+{
+  "name": "Improvised_Ammo",
+  "version_number": "0.1.0",
+  "website_url": "https://github.com/EnolCook/sulfur-improvised-ammo",
+  "description": "Out of 9mm? Load Velvet Bell mushrooms instead: 15 weak rounds per mushroom, auto fallback when empty or a toggle key. Improvised rounds never turn into real ammo. Fully configurable.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305"
+  ]
+}
