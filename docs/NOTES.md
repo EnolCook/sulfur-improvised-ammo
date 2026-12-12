@@ -44,6 +44,11 @@ The game saves the carried ammo pools and the inventory together in `GameManager
 | `LootManager.ClearAllResources` (postfix) | Medium/Hard death empties the ammo pools: the loose stock too. Kept weapons keep their magazines, like the game. |
 | `GameManager.ClearPlayerInventoryAndResources` (postfix) | Hardcore death: everything, and the save keys. |
 
+## Combat (CombatPatches)
+
+- **Weapon XP.** The game gives XP on kills only: `Npc.DistributeExperience` splits `ExperienceOnKill` between the weapons that hurt the enemy and calls `Weapon.AddExperience` for each. `Npc.RegisterExpAttributionDamage(weapon, damage)` (called from `Unit.ReceiveDamage`) is prefixed to sum, per enemy and weapon, the damage and the damage weighted by the round's `Xp` (1 for real rounds, `WeaponPatches.Firing` tells which). During `DistributeExperience`, `AddExperience` is scaled by weighted / total. Default `Xp` = clamp(Rounds x Damage / 20, 0.25, 0.8), i.e. what one item is worth in normal shots.
+- **Same kind.** `Unit.ReceiveDamage(float, DamageSourceData, Hitmesh.Data, Vector3?)` prefix adds `SameKindCritChance` to `sourceData.critChance` when the round is a `Kin` ammo (machine and body parts) and its item is in the target's organ drops: every `Hitmesh.hitShapes[].organItems` plus `organItemsOnDisable` of the enemy, cached per `UnitSO`. The game then rolls the crit itself (x2, `isCritical`, crit feedback).
+
 ## Ammo choice
 
 `Improvised.Selected(Weapon)` is keyed by the weapon's `InventoryItem` (until 0.5.0 it was per ammo pool, which leaked the choice to every weapon of that caliber). Saved as `ImprovisedAmmo:choice:<InventorySlot>:<Item_X> -> 1` in `PLAYER_RECORDS`; after a load the choice waits in `savedChoices` and is adopted by the weapon found in that `paperdollSlot.exactSlot` the first time it is queried.

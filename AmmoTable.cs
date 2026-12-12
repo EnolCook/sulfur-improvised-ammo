@@ -38,6 +38,10 @@ namespace ImprovisedAmmo
         public List<string> Pools;
         /// false = never loaded by the automatic fallback, only when picked by hand (valuable items).
         public bool Auto = true;
+        /// Share of weapon XP earned by damage dealt with this ammo (1 = like real ammo).
+        public float Xp = 1f;
+        /// Body or machine part: extra crit chance against enemies that drop this item (their own kind).
+        public bool Kin;
 
         [JsonIgnore] public ItemId Id;
         [JsonIgnore] public ItemAttributes OnHitAttr = ItemAttributes.None;
@@ -48,7 +52,7 @@ namespace ImprovisedAmmo
 
     public class AmmoTable
     {
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 6;
 
         public int TableVersion = CurrentVersion;
         /// Ammo pools that accept improvised rounds, with a multiplier on rounds per item: what one round of that
@@ -61,6 +65,21 @@ namespace ImprovisedAmmo
         [JsonIgnore] public readonly Dictionary<WorldResources, float> PoolFactor = new Dictionary<WorldResources, float>();
 
         public static AmmoTable Defaults()
+        {
+            var t = BaseDefaults();
+            bool parts = false;
+            foreach (var a in t.Ammo)
+            {
+                // Weapon XP follows what one item is worth (rounds x damage, in normal shots): abundant junk
+                // levels a gun at a quarter of the usual pace, rare loot close to real ammo.
+                a.Xp = Mathf.Round(Mathf.Clamp(a.Rounds * a.Damage / 20f, 0.25f, 0.8f) * 100f) / 100f;
+                if (a.Item == "Item_RobotFlesh") parts = true; // machine and body parts close the list
+                a.Kin = parts;
+            }
+            return t;
+        }
+
+        private static AmmoTable BaseDefaults()
         {
             AmmoDef A(string item, int rounds, float dmg, float speed = 1f, string onHit = null, float chance = 0f,
                       string tint = null, float gravity = 0f, float kb = 1f, float size = 1f, int bounces = 0, int pierce = 0, string visual = null,

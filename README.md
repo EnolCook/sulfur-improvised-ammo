@@ -27,6 +27,8 @@ Each kind behaves differently (poison, knockback, ricochets, arcs…), so even w
 - **An item loaded is an item spent.** Reloading takes the whole item out of your backpack straight away; the rounds it doesn't fit in the magazine wait in a loose improvised stock. A half-shot mushroom can't go back into a recipe. The next reloads use that stock first, and only take a new item when it runs out: with 15 rounds per Velvet Bell and an 8-round pistol, the first reload eats one mushroom and keeps 7 rounds aside, the second uses those 7 and eats the next one.
 - **Switching ammo loses nothing.** Swapping to another ammo puts the rounds left in the magazine back in that stock, ready for the next time you pick it.
 - **No ammo farming.** Unloading improvised rounds puts them back in that stock. They never turn into real ammo or back into items.
+- **Weapon XP stays earned.** Kills with improvised rounds level your gun more slowly: the XP share follows what the item is worth, from 25 % for sticks, rocks and Velvet Bells to 80 % for hearts and brains. Shown in the ammo info. Real ammo is unchanged.
+- **Know your enemy.** Body and machine parts get +50 % crit chance against the kind of enemy they come from: goblin skin at goblins, human flesh at humans, robot plates at robots. Crits are the game's own (double damage).
 - **Saved with your run.** Your improvised stock is saved with your inventory and follows you between levels. Your magazines come back loaded as they were on the next level, and a reloaded save never turns improvised rounds into real ammo. Dropping, selling or scrapping a weapon puts its improvised rounds back in the stock. Death follows the game's rules for your difficulty: lost when your carried ammo is lost.
 - **Clear HUD.** While improvised rounds are in use, the ammo counter shows the improvised stock with the item's icon, tinted to its colour.
 
@@ -122,6 +124,8 @@ Damage is relative to the weapon's own shot. Shot speed also changes per item: r
 | Gameplay / AutoFallback | `true` | Load improvised rounds automatically when the real pool is empty. |
 | Gameplay / SwapMagazineOnCycle | `true` | Unload and reload when cycling. |
 | Gameplay / SwapDelay | `0.8` | Seconds after the last cycle key press before the magazine is swapped. |
+| Gameplay / ImprovisedXpScale | `1` | Multiplier on the weapon XP share of improvised rounds. `0` = no XP from them. |
+| Gameplay / SameKindCritChance | `0.5` | Extra crit chance for a body or machine part fired at its own kind of enemy. `0` = off. |
 | Compatibility / BattleImprovementsLabels | `true` | With Battle Improvements, its damage numbers show the improvised item fired instead of "Normal 9mm Bullet". |
 
 The ammo list itself is in `BepInEx/config/enol.sulfur.improvisedammo.ammo.json`, written on first launch. You can add any item (by its internal `Item_...` name), remove some, or tune:

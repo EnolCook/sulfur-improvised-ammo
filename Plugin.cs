@@ -24,6 +24,8 @@ namespace ImprovisedAmmo
         internal static ConfigEntry<float> SwapDelay;
         internal static ConfigEntry<bool> BattleImproveLabels;
         internal static ConfigEntry<float> HoldTime;
+        internal static ConfigEntry<float> XpScale;
+        internal static ConfigEntry<float> KinCrit;
 
         // The magazine swap waits until the player stops cycling, so browsing with the key eats nothing.
         private Weapon pendingSwap;
@@ -51,6 +53,12 @@ namespace ImprovisedAmmo
                 "Hold the cycle key this long (seconds) to open the ammo menu: mouse wheel to pick, release to load. " +
                 "A shorter tap cycles to the next ammo. 0 = no menu, the key only cycles.");
 
+            XpScale = Config.Bind("Gameplay", "ImprovisedXpScale", 1f,
+                "Multiplier on the weapon XP earned with improvised rounds (each ammo has its own share in the ammo file, " +
+                "from 25% for abundant junk to 80% for rare loot). 0 = improvised kills give the weapon no XP.");
+            KinCrit = Config.Bind("Gameplay", "SameKindCritChance", 0.5f,
+                "Extra crit chance (0-1) when a body or machine part is fired at the kind of enemy it comes from " +
+                "(goblin skin at goblins, robot plate at robots...). Crits deal double damage, like the game's own.");
             BattleImproveLabels = Config.Bind("Compatibility", "BattleImprovementsLabels", true,
                 "With Battle Improvements installed, its damage numbers show the improvised item fired " +
                 "(\"Velvet Bell 42\") instead of the weapon's caliber (\"Normal 9mm Bullet 42\").");
@@ -204,10 +212,13 @@ namespace ImprovisedAmmo
             if (a.Bounces > 0) traits.Add(L.Get("fx.bounce"));
             if (a.Pierce > 0) traits.Add(L.Get("fx.pierce"));
             if (a.Gravity > 0f) traits.Add(L.Get("fx.arc"));
+            if (a.Kin && KinCrit.Value > 0f) traits.Add(L.Get("fx.kin"));
 
             var (rounds, items) = Improvised.Table.Batch(pool, a);
             int dmg = UnityEngine.Mathf.RoundToInt(a.Damage * 100f);
             string line = items > 1 ? L.Format("info.statsInv", items, dmg) : L.Format("info.stats", rounds, dmg);
+            int xp = UnityEngine.Mathf.RoundToInt(a.Xp * XpScale.Value * 100f);
+            if (xp < 100) line += " · " + L.Format("info.xp", xp);
             return traits.Count > 0 ? line + " · " + string.Join(", ", traits) : line;
         }
     }

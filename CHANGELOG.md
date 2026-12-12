@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- Weapon XP: kills earn weapon XP in proportion to the damage dealt with real ammo; damage from improvised rounds counts for a share that follows what the item is worth, from 25% (sticks, rocks, Velvet Bells) to 80% (hearts, brains). Cheap ammo no longer levels guns as fast as real ammo. `Gameplay / ImprovisedXpScale` scales it (0 = no XP from improvised rounds).
+- Same kind: body and machine parts get +50% crit chance against the kind of enemy they come from (goblin skin at goblins, human flesh at humans, robot plate at robots...). Crits are the game's own: double damage and crit feedback. The kind is read from what each enemy drops, so every enemy is covered. `Gameplay / SameKindCritChance`.
+- The ammo info shows the XP share and "crits its own kind".
+- Your ammo file is replaced by the new defaults (old one kept as `.v5.bak`).
+
 ## 0.6.2
 
 Fixed: loading your last item of an improvised ammo (all its rounds fitting in the magazine) switched the HUD back to the regular ammo icon at the end of the reload, as if the item had been wasted. The rounds were in the magazine all along; the HUD now keeps showing the improvised ammo (stock 0) until they're fired.

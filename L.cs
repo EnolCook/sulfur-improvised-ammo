@@ -49,6 +49,8 @@ namespace ImprovisedAmmo
             ["fx.bounce"] = ("ricochets", "ricoche"),
             ["fx.pierce"] = ("pierces", "transperce"),
             ["fx.arc"] = ("arcs", "en cloche"),
+            ["fx.kin"] = ("crits its own kind", "critique sur son espèce"),
+            ["info.xp"] = ("{0}% XP", "{0} % XP"),
         };
     }
 }
