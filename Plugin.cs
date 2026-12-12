@@ -13,6 +13,7 @@ using UnityEngine.InputSystem;
 namespace ImprovisedAmmo
 {
     [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
+    [BepInDependency(BattleImproveCompat.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -21,6 +22,7 @@ namespace ImprovisedAmmo
         internal static ConfigEntry<bool> AutoFallback;
         internal static ConfigEntry<bool> SwapMagOnCycle;
         internal static ConfigEntry<float> SwapDelay;
+        internal static ConfigEntry<bool> BattleImproveLabels;
 
         // The magazine swap waits until the player stops cycling, so browsing with the key eats nothing.
         private Weapon pendingSwap;
@@ -42,8 +44,14 @@ namespace ImprovisedAmmo
                 "Seconds to wait after the last cycle key press before swapping the magazine. Cycling through the list " +
                 "within that time only selects: no item is used until you settle on one.");
 
+            BattleImproveLabels = Config.Bind("Compatibility", "BattleImprovementsLabels", true,
+                "With Battle Improvements installed, its damage numbers show the improvised item fired " +
+                "(\"Velvet Bell 42\") instead of the weapon's caliber (\"Normal 9mm Bullet 42\").");
+
             Improvised.Table = AmmoTable.LoadOrCreate(TablePath);
-            new Harmony(PluginInfo.Guid).PatchAll(typeof(Plugin).Assembly);
+            var harmony = new Harmony(PluginInfo.Guid);
+            harmony.PatchAll(typeof(Plugin).Assembly);
+            BattleImproveCompat.Apply(harmony);
             Log.LogInfo($"{PluginInfo.Name} {PluginInfo.Version} loaded: {Improvised.Table.Ammo.Count} improvised ammo types, table at {TablePath}");
         }
 

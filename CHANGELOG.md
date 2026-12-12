@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+With [Battle Improvements](https://thunderstore.io/c/sulfur/p/ryuka_labs/BattleImprovements_fix/) installed, its damage numbers now name the improvised item you fired ("Velvet Bell 42") instead of the weapon's caliber ("Normal 9mm Bullet 42"). Can be turned off with `Compatibility / BattleImprovementsLabels`.
+
 ## 0.3.0
 
 Rebalanced on the game's own data. Damage and rounds per item now follow how common each item really is (loot tables and level placements): abundant items give a few weak shots, rare ones hit harder than real ammo. Effects follow what the game says about each item: the False Sulfcap poisons (not the Velvet Bell, which no longer has an effect), Rödsopp shocks, black pepper burns, rice roots. New: Flour, Banana peel, Black Pepper, Used Rubber. Auto fallback spends the most common items first. Cycling with B now only selects; the magazine is swapped once you stop pressing (`SwapDelay`, 0.8 s), so scrolling through your ammo no longer uses one item of each kind. Your old ammo file is kept as `.v2.bak` and replaced by the new defaults.

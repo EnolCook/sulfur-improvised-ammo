@@ -42,6 +42,10 @@ The game saves the carried ammo pools and the inventory together in `GameManager
 | `LootManager.ClearAllResources` (postfix) | Medium/Hard death empties the ammo pools: the loose stock too. Kept weapons keep their magazines, like the game. |
 | `GameManager.ClearPlayerInventoryAndResources` (postfix) | Hardcore death: everything, and the save keys. |
 
+## Other mods
+
+**Battle Improvements** (`BattleImprove`, ryuka_labs fork 1.6.0) labels its damage numbers with `ClientHitFeedback.DescribeDamage(DamageTypes damageType, Weapon weapon, bool melee)`: damage type short label + caliber label + projectile type. `BattleImproveCompat` postfixes it by name, only when `Chainloader.PluginInfos` has the plugin (soft `BepInDependency` so it loads first). When `WeaponPatches.Firing` has the weapon, the label becomes the item name, with the damage type in front unless it is Normal. The postfix is wrapped in try/catch and the method lookup logs a warning if it moves.
+
 ## Data
 
 The ammo table (`AmmoTable.Defaults()`, written to `BepInEx/config/enol.sulfur.improvisedammo.ammo.json`) lists 31 items. Bump `AmmoTable.CurrentVersion` when the format changes: older files are then kept as `.bak` and the defaults are rewritten.

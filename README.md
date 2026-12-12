@@ -68,6 +68,7 @@ Damage is relative to the weapon's own shot. Shot speed also changes per item: r
 | Gameplay / AutoFallback | `true` | Load improvised rounds automatically when the real pool is empty. |
 | Gameplay / SwapMagazineOnCycle | `true` | Unload and reload when cycling. |
 | Gameplay / SwapDelay | `0.8` | Seconds after the last cycle key press before the magazine is swapped. |
+| Compatibility / BattleImprovementsLabels | `true` | With Battle Improvements, its damage numbers show the improvised item fired instead of "Normal 9mm Bullet". |
 
 The ammo list itself is in `BepInEx/config/enol.sulfur.improvisedammo.ammo.json`, written on first launch. You can add any item (by its internal `Item_...` name), remove some, or tune:
 
@@ -93,6 +94,8 @@ With a mod manager (Gale, r2modman…), install it from the mod's page. By hand:
 ## Compatibility
 
 Standalone, no other mod required. Made to sit alongside other mods, including [Quick Cookbook](https://github.com/EnolCook/sulfur-quick-cookbook).
+
+- **Battle Improvements**: its damage numbers name the improvised item you fired (e.g. "Velvet Bell 42" rather than "Normal 9mm Bullet 42"). Nothing changes if it isn't installed.
 
 Unofficial fan mod, not affiliated with Perfect Random.
 
