@@ -53,7 +53,11 @@ The game saves the carried ammo pools and the inventory together in `GameManager
 
 ## Data
 
-The ammo table (`AmmoTable.Defaults()`, written to `BepInEx/config/enol.sulfur.improvisedammo.ammo.json`) lists 31 items. Bump `AmmoTable.CurrentVersion` when the format changes: older files are then kept as `.bak` and the defaults are rewritten.
+The ammo table (`AmmoTable.Defaults()`, written to `BepInEx/config/enol.sulfur.improvisedammo.ammo.json`) lists 68 items. Entries with `"Auto": false` are skipped by the automatic fallback (only loaded when picked). Bump `AmmoTable.CurrentVersion` when the format changes: older files are then kept as `.bak` and the defaults are rewritten.
+
+### Body and machine parts (0.5.0)
+
+Corpse loot (`organItems` in the placements) is the most plentiful thing in a run (human flesh/skin ~800 placements each, goblin ~460) but it sells for 30-250 and appears in `possibleQuestItems`. Those entries sit at the end of the table (fallback order, cheapest first) with a value of about 11 + price / 15 normal shots per item. Price 100 and up is `Auto = false`. Effects from their descriptions or plain anatomy (bladder: wet; eye: fear; heart: charm). The game's own charm proc is 3 % with a 120 s charm, so the heart stays at 35 %.
 
 ### How the defaults were balanced (0.3.0)
 

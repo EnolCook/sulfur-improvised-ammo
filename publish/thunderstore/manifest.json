@@ -1,7 +1,7 @@
 {
   "name": "Improvised_Ammo",
   "website_url": "https://github.com/EnolCook/sulfur-improvised-ammo",
-  "description": "For beginners: out of ammo? Shoot what you carry (rocks, sticks, mushrooms, nuts...). Weaker than real ammo, each with its own effect. A way to keep using your gun without farming ammo or relying on melee.",
+  "description": "For beginners: out of ammo? Shoot what you carry (rocks, mushrooms, food, junk, even organs). Common stuff is weak, rare loot hits hard, each with its own effect. Keep using your gun without farming ammo or relying on melee.",
   "dependencies": [
     "BepInEx-BepInExPack-5.4.2305"
   ]

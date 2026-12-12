@@ -36,6 +36,8 @@ namespace ImprovisedAmmo
         public string Tint;
         /// Restrict to these ammo pools (WorldResources names). Empty = every pool in AmmoTable.Pools.
         public List<string> Pools;
+        /// false = never loaded by the automatic fallback, only when picked by hand (valuable items).
+        public bool Auto = true;
 
         [JsonIgnore] public ItemId Id;
         [JsonIgnore] public ItemAttributes OnHitAttr = ItemAttributes.None;
@@ -46,7 +48,7 @@ namespace ImprovisedAmmo
 
     public class AmmoTable
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
 
         public int TableVersion = CurrentVersion;
         /// Ammo pools that accept improvised rounds, with a multiplier on rounds per item
@@ -60,9 +62,10 @@ namespace ImprovisedAmmo
         public static AmmoTable Defaults()
         {
             AmmoDef A(string item, int rounds, float dmg, float speed = 1f, string onHit = null, float chance = 0f,
-                      string tint = null, float gravity = 0f, float kb = 1f, float size = 1f, int bounces = 0, int pierce = 0, string visual = null)
+                      string tint = null, float gravity = 0f, float kb = 1f, float size = 1f, int bounces = 0, int pierce = 0, string visual = null,
+                      bool auto = true)
                 => new AmmoDef { Item = item, Rounds = rounds, Damage = dmg, Speed = speed, OnHit = onHit, OnHitChance = chance, Tint = tint,
-                                 Gravity = gravity, Knockback = kb, Size = size, Bounces = bounces, Pierce = pierce, Visual = visual };
+                                 Gravity = gravity, Knockback = kb, Size = size, Bounces = bounces, Pierce = pierce, Visual = visual, Auto = auto };
 
             return new AmmoTable
             {
@@ -80,6 +83,9 @@ namespace ImprovisedAmmo
                 // ~11 uncommon, ~15 rare. Heavy items spend it in a few big hits, small ones in many weak shots.
                 // Status effects only where the game itself hints at one: what the item does when eaten, or its
                 // description. Heavy impacts stun and splashes blind as plain physics. See docs/NOTES.md.
+                // Body parts come last: they sell well and feed quests and recipes, so the fallback reaches them only
+                // when nothing else is left, cheapest first, and the precious ones (Auto = false) only by hand.
+                // In exchange they hit harder (value ~ 11 + price / 15) and carry the strongest effects.
                 Ammo =
                 {
                     // abundant: everywhere in the world
@@ -89,6 +95,7 @@ namespace ImprovisedAmmo
                     A("Item_VelvetBell", 15, 0.35f, 0.75f, tint: "#8E5A8C", kb: 1.3f),                        // meaty, earthy: no effect
                     A("Item_Rodsopp", 12, 0.4f, 0.8f, "ProjectileApplyElectricity", 15, "#C0473A"),            // "stings to the touch, metallic odor"
                     A("Item_Cactus", 10, 0.5f, 0.9f, tint: "#5E8C4A", pierce: 1),                              // spines
+                    A("Item_SwingDing", 18, 0.3f, 0.9f, tint: "#D9C27A", size: 0.7f),                          // "small mushrooms"
                     // common
                     A("Item_Potato", 5, 1.5f, 0.6f, "ProjectileApplyStun", 15, "#B08850", gravity: 0.8f, kb: 3f, size: 1.8f, visual: "MudBall"),
                     A("Item_Salt", 20, 0.4f, 1f, tint: "#F2F2F2", size: 0.7f),
@@ -100,6 +107,9 @@ namespace ImprovisedAmmo
                     A("Item_Berries", 16, 0.5f, 0.9f, "ProjectileApplyWet", 40, "#6A2C5A"),                   // juice
                     A("Item_Snail", 10, 0.8f, 0.8f, "ProjectileApplyWet", 50, "#7E8C5A"),                     // "cold and slimey"
                     A("Item_Worm", 10, 0.6f, 0.8f, tint: "#C27C7C"),
+                    A("Item_KarlOskar", 6, 1.3f, 0.75f, tint: "#8B5A3C", gravity: 0.3f, kb: 2f, size: 1.4f),  // "a large bolete"
+                    A("Item_ChickenLeg", 8, 1f, 0.85f, "ProjectileApplyPoison", 40, "#D9A066"),               // raw: "salmonella"
+                    A("Item_ChickenNashvilleHot", 7, 1.2f, 0.85f, "ProjectileApplyFire", 50, "#C0392B"),      // hot chicken
                     // uncommon: a few biomes, or few per level
                     A("Item_Paper", 15, 0.7f, 0.9f, tint: "#EDE6D3"),
                     A("Item_Sawdust", 25, 0.45f, 0.9f, "ProjectileApplyBlind", 25, "#C8A36A", size: 0.6f),    // "powderous dust"
@@ -113,10 +123,46 @@ namespace ImprovisedAmmo
                     A("Item_FatbergChunk", 5, 2f, 0.8f, "ProjectileApplyPoison", 50, "#C9B26A", gravity: 0.4f, kb: 2f, size: 1.4f), // poisons, "rock-like"
                     A("Item_Egg", 4, 2.5f, 0.7f, "ProjectileApplyBlind", 50, "#F4EBD0", gravity: 0.5f, visual: "Snowball"),
                     A("Item_KidneyStone", 4, 2.75f, 0.9f, "ProjectileApplyStun", 25, "#D4B483"),               // "surprisingly hard"
+                    A("Item_Herb", 20, 0.55f, 1f, tint: "#6B8E3A", size: 0.6f),
+                    A("Item_FrogLeg", 12, 0.9f, 0.9f, "ProjectileApplyWet", 40, "#7FA35B"),
+                    A("Item_Butter", 10, 1.1f, 0.85f, "ProjectileApplyOil", 70, "#F3E08A"),                   // greasy
+                    A("Item_Bark", 14, 0.8f, 0.9f, "ProjectileApplyBlind", 25, "#6E4E33"),                    // "crumbled into sawdust"
+                    A("Item_Toiletpaper", 22, 0.5f, 0.9f, tint: "#F2F0EA", size: 0.8f),
+                    A("Item_CottonSwab", 25, 0.45f, 1f, tint: "#F5F5F5", size: 0.5f, pierce: 1),
+                    A("Item_Svinto", 14, 0.8f, 0.9f, "ProjectileApplyOil", 50, "#B9C4D0"),                    // soapy: slippery
+                    A("Item_MicrofiberDishCloth", 14, 0.8f, 0.9f, "ProjectileApplyWet", 50, "#5B8FB9"),       // "horrible when used"
+                    A("Item_GreenGlob", 8, 1.4f, 0.8f, "ProjectileApplyPoison", 50, "#7FBF3F", visual: "Sludge"), // "smells funky"
                     // rare
                     A("Item_Beans", 6, 2.5f, 0.9f, tint: "#7A3B2E", kb: 3f),                                  // beanbag
                     A("Item_UsedRubber", 10, 1.5f, 0.8f, "ProjectileApplyPoison", 50, "#6B5B4B", bounces: 2), // eating it poisons you
                     A("Item_MycotaSquamata", 5, 3f, 0.8f, "ProjectileApplyRoot", 30, "#7A8F4A"),              // "from dark swamplands"
+                    // machine parts, from destroyed robots
+                    A("Item_RobotFlesh", 10, 1.1f, 0.9f, tint: "#8E9AA0"),
+                    A("Item_RobotPlate", 5, 2.4f, 1f, tint: "#9AA3A8", kb: 1.5f, pierce: 2),                  // "extremely tough"
+                    A("Item_RobotJoint", 6, 2f, 0.9f, tint: "#7D8A90", kb: 3f),                               // pneumatic
+                    A("Item_RobotHydraul", 8, 1.5f, 0.9f, "ProjectileApplyOil", 60, "#5A6A70"),               // hydraulic fluid
+                    A("Item_RobotControlUnit", 4, 3.5f, 1f, "ProjectileApplyElectricity", 50, "#4FC3F7", auto: false),
+                    // body parts, from corpses: last in the fallback, cheapest first
+                    A("Item_GoblinSkin", 12, 0.9f, 0.9f, "ProjectileApplyWet", 50, "#6E8B4E", size: 1.2f),    // "like a wet suit"
+                    A("Item_GoblinEye", 6, 1.8f, 1f, "ProjectileApplyBlind", 50, "#B7E05A"),                  // "see very well in dark depths"
+                    A("Item_DogSkin", 12, 0.9f, 0.9f, tint: "#A07850", size: 1.2f),
+                    A("Item_Intestines", 9, 1.3f, 0.85f, "ProjectileApplyPoison", 50, "#B5657A", visual: "Sludge"), // "where food goes to die"
+                    A("Item_Spleen", 9, 1.3f, 0.85f, "ProjectileApplyRoot", 20, "#7A2E3A"),
+                    A("Item_DogFlesh", 7, 1.6f, 0.85f, tint: "#B0605A", kb: 2f),
+                    A("Item_GoblinFlesh", 8, 1.5f, 0.8f, "ProjectileApplyBlind", 30, "#7C9A50", visual: "Sludge"), // "surprisingly mushy"
+                    A("Item_HumanSkin", 10, 1.3f, 0.9f, tint: "#E0B49A", kb: 1.5f, size: 1.3f),               // "the biggest organ"
+                    A("Item_HumanFlesh", 6, 2.2f, 0.8f, tint: "#C46A6A", gravity: 0.3f, kb: 2.5f, size: 1.4f),
+                    A("Item_Lung", 8, 1.6f, 0.9f, tint: "#E39A9A", kb: 4f, size: 1.3f),                       // a burst of air
+                    A("Item_Thyroid", 5, 2.6f, 0.9f, "ProjectileApplyStun", 25, "#C9707A"),
+                    A("Item_Liver", 6, 2.4f, 0.8f, "ProjectileApplyRoot", 30, "#7A2A2A", gravity: 0.3f, size: 1.3f),
+                    // precious organs: hand-picked only
+                    A("Item_Tongue", 5, 3.2f, 0.9f, "ProjectileApplyWet", 70, "#D9707F", auto: false),
+                    A("Item_Kidney", 5, 3.2f, 0.9f, "ProjectileApplyPoison", 50, "#8E3B46", auto: false),     // filters the toxins
+                    A("Item_Bladder", 5, 3.2f, 0.7f, "ProjectileApplyWet", 90, "#E8D27A", gravity: 0.4f, kb: 2f, visual: "Snowball", auto: false),
+                    A("Item_Pancreas", 5, 3.4f, 0.9f, "ProjectileApplyFire", 40, "#E0A070", auto: false),     // digestive juices
+                    A("Item_HumanEye", 4, 4f, 1f, "ProjectileApplyFear", 50, "#F0F0F0", auto: false),        // "the mirror to someone's soul"
+                    A("Item_Brain", 3, 6f, 0.9f, "ProjectileApplyStun", 50, "#D9A0A8", auto: false),
+                    A("Item_Heart", 3, 6f, 0.9f, "ProjectileApplyCharm", 35, "#B0303A", auto: false),
                 },
             };
         }

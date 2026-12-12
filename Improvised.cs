@@ -62,7 +62,7 @@ namespace ImprovisedAmmo
 
             if (!Plugin.AutoFallback.Value || w.owner.Stats.GetWorldResource(pool) > 0) return null;
             foreach (var a in Table.Ammo)
-                if (Table.Accepts(pool, a) && Available(pool, a) > 0) return a;
+                if (a.Auto && Table.Accepts(pool, a) && Available(pool, a) > 0) return a;
             return null;
         }
 
