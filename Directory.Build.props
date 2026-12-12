@@ -26,6 +26,7 @@
     <Reference Include="PerfectRandom.Sulfur.Gameplay"><HintPath>$(SulfurManaged)\PerfectRandom.Sulfur.Gameplay.dll</HintPath><Private>false</Private><Publicize>true</Publicize></Reference>
     <Reference Include="Assembly-CSharp"><HintPath>$(SulfurManaged)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="I2AsmDef"><HintPath>$(SulfurManaged)\I2AsmDef.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(SulfurManaged)\Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Sonity.Public.Runtime"><HintPath>$(SulfurManaged)\Sonity.Public.Runtime.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.TextMeshPro"><HintPath>$(SulfurManaged)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.InputSystem"><HintPath>$(SulfurManaged)\Unity.InputSystem.dll</HintPath><Private>false</Private></Reference>

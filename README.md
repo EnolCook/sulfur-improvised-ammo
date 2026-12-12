@@ -2,7 +2,7 @@
 
 # Improvised Ammo
 
-A [BepInEx](https://github.com/BepInEx/BepInEx) mod for [SULFUR](https://store.steampowered.com/app/2124120/) that lets you keep shooting when you run out of ammo: Velvet Bell mushrooms become weak improvised 9mm rounds.
+A [BepInEx](https://github.com/BepInEx/BepInEx) mod for [SULFUR](https://store.steampowered.com/app/2124120/) that lets you keep shooting when you run out of ammo: rocks, sticks, mushrooms, potatoes and other common resources become improvised rounds, each with its own effect.
 
 The player-facing description, settings and credits are in [thunderstore/README.md](thunderstore/README.md), which is also the mod page on Thunderstore.
 

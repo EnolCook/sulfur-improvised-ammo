@@ -25,8 +25,25 @@ namespace ImprovisedAmmo
 
         private static readonly Dictionary<string, (string en, string fr)> Strings = new Dictionary<string, (string en, string fr)>
         {
-            ["alert.on"] = ("Improvised rounds: {0} ({1} per item)", "Munitions improvisées : {0} ({1} par objet)"),
-            ["alert.off"] = ("Regular ammo", "Munitions normales"),
+            ["alert.regular"] = ("Regular ammo", "Munitions normales"),
+            ["alert.none"] = ("Nothing to improvise ammo with", "Rien pour improviser des munitions"),
+            ["alert.ammo"] = ("Improvised: {0} ({1} per item, {2}% dmg)", "Improvisé : {0} ({1} par objet, {2} % dégâts)"),
+            ["fx.ProjectileApplyPoison"] = ("poison", "poison"),
+            ["fx.ProjectileApplyFire"] = ("burn", "brûlure"),
+            ["fx.ProjectileApplyFrost"] = ("freeze", "gel"),
+            ["fx.ProjectileApplyStun"] = ("stun", "étourdit"),
+            ["fx.ProjectileApplyFear"] = ("fear", "effraie"),
+            ["fx.ProjectileApplyBlind"] = ("blind", "aveugle"),
+            ["fx.ProjectileApplyRoot"] = ("root", "immobilise"),
+            ["fx.ProjectileApplyWet"] = ("wet", "mouille"),
+            ["fx.ProjectileApplyOil"] = ("oily", "huile"),
+            ["fx.ProjectileApplyCharm"] = ("charm", "charme"),
+            ["fx.ProjectileApplyElectricity"] = ("shock", "électrocute"),
+            ["fx.ProjectileApplyPetrification"] = ("petrify", "pétrifie"),
+            ["fx.knockback"] = ("knockback", "repousse"),
+            ["fx.bounce"] = ("ricochets", "ricoche"),
+            ["fx.pierce"] = ("pierces", "transperce"),
+            ["fx.arc"] = ("arcs", "en cloche"),
         };
     }
 }

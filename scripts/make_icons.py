@@ -21,7 +21,7 @@ PANEL = (46, 68, 76, 255)
 PANEL_DARK = (33, 50, 56, 255)
 BORDER = (255, 174, 66, 255)
 
-WANTED = {"velvet_bell", "itemAmmobox", "Ammo_9mm"}
+WANTED = {"velvet_bell", "itemAmmobox", "Ammo_9mm", "ItemPotato", "ItemRock", "ItemStick"}
 
 
 def load_sprites():
@@ -77,12 +77,15 @@ def put(canvas, sprite, cx, cy, shadow=True):
 
 
 def ammo(sp):
+    # A crate of "ammo": a stick, a mushroom, a potato and a rock poking out, two real rounds for scale.
     img = panel()
-    put(img, fit(sp["velvet_bell"], height=300, angle=12), 310, 190)
-    put(img, fit(sp["velvet_bell"], height=250, angle=-14), 190, 205)
-    put(img, fit(sp["itemAmmobox"], width=330), 256, 415)
-    put(img, fit(sp["Ammo_9mm"], height=120, angle=-25), 435, 175)
-    put(img, fit(sp["Ammo_9mm"], height=105, angle=20), 80, 165)
+    put(img, fit(sp["ItemStick"], width=300, angle=62), 150, 175)
+    put(img, fit(sp["velvet_bell"], height=260, angle=-12), 215, 190)
+    put(img, fit(sp["ItemPotato"], width=170, angle=18), 340, 255)
+    put(img, fit(sp["ItemRock"], width=130, angle=-8), 378, 222)
+    put(img, fit(sp["itemAmmobox"], width=340), 256, 410)
+    put(img, fit(sp["Ammo_9mm"], height=100, angle=-25), 450, 85)
+    put(img, fit(sp["Ammo_9mm"], height=95, angle=20), 70, 95)
     return img
 
 
