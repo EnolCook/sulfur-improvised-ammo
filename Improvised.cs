@@ -206,6 +206,11 @@ namespace ImprovisedAmmo
 
         private const string RecordPrefix = "ImprovisedAmmo:";
         private const string ChoicePrefix = RecordPrefix + "choice:"; // "ImprovisedAmmo:choice:<slot>:<item>" -> 1
+        private const string MagPrefix = RecordPrefix + "mag:";       // "ImprovisedAmmo:mag:<slot>:<weapon id>:<index>:<item>" -> rounds
+
+        /// Magazines read from a save, by equipment slot: refilled from the pouch when that weapon spawns.
+        private static readonly Dictionary<InventorySlot, (int weapon, List<(int index, AmmoDef ammo, int count)> segments)> savedMags =
+            new Dictionary<InventorySlot, (int, List<(int, AmmoDef, int)>)>();
 
         public static void WriteTo(IDictionary<string, int> records)
         {
@@ -224,6 +229,18 @@ namespace ImprovisedAmmo
             var stale = new List<string>();
             foreach (var key in records.Keys) if (key.StartsWith(RecordPrefix)) stale.Add(key);
             foreach (var key in stale) records.Remove(key);
+
+            // Magazines: also counted in the pouch above, so a failed refill never loses rounds.
+            foreach (var kv in mags)
+            {
+                var item = kv.Key;
+                if (item == null || item.paperdollSlot == null || item.itemDefinition == null) continue;
+                var slot = item.paperdollSlot.exactSlot;
+                if (slot == InventorySlot.None) continue;
+                for (int i = 0; i < kv.Value.Count; i++)
+                    if (kv.Value[i].Count > 0)
+                        records[MagPrefix + slot + ":" + item.itemDefinition.id.value + ":" + i + ":" + kv.Value[i].Ammo.Item] = kv.Value[i].Count;
+            }
 
             foreach (var kv in selected)
             {
@@ -251,8 +268,23 @@ namespace ImprovisedAmmo
             mags.Clear(); // the saved magazines hold real rounds only
             selected.Clear();
             savedChoices.Clear();
+            savedMags.Clear();
             foreach (var kv in records)
             {
+                if (kv.Key.StartsWith(MagPrefix))
+                {
+                    var m = kv.Key.Substring(MagPrefix.Length).Split(':');
+                    if (m.Length == 4 && System.Enum.TryParse(m[0], out InventorySlot slot) && int.TryParse(m[1], out int weapon)
+                        && int.TryParse(m[2], out int index) && kv.Value > 0)
+                    {
+                        var ammo = Table.Ammo.Find(a => a.Item == m[3]);
+                        if (ammo == null) continue;
+                        if (!savedMags.TryGetValue(slot, out var entry) || entry.weapon != weapon)
+                            savedMags[slot] = entry = (weapon, new List<(int, AmmoDef, int)>());
+                        entry.segments.Add((index, ammo, kv.Value));
+                    }
+                    continue;
+                }
                 if (kv.Key.StartsWith(ChoicePrefix))
                 {
                     var c = kv.Key.Substring(ChoicePrefix.Length).Split(':');
@@ -282,6 +314,7 @@ namespace ImprovisedAmmo
             mags.Clear();
             selected.Clear();
             savedChoices.Clear();
+            savedMags.Clear();
         }
 
         /// The game wiped the carried ammo pools (death on Medium/Hard): the pouch goes the same way.
@@ -294,6 +327,33 @@ namespace ImprovisedAmmo
         /// The weapon leaves the player (dropped, sold, destroyed): its improvised rounds go back to the pouch.
         /// Returns how many rounds were unloaded.
         public static int UnloadIntoPouch(InventoryItem item) => PopLoaded(item, int.MaxValue, returnToLoose: true);
+
+        /// A weapon from the save was just spawned in that slot with its real rounds only: put back the improvised
+        /// rounds its magazine had, from the pouch (where the save keeps them), in the same order.
+        public static void RestoreMagazine(InventoryItem item, InventorySlot slot, Weapon w)
+        {
+            if (item == null || w == null || item.itemDefinition == null || !savedMags.TryGetValue(slot, out var saved)) return;
+            savedMags.Remove(slot);
+            if (saved.weapon != item.itemDefinition.id.value) return;
+            var pool = item.UsesResource;
+            int room = w.iAmmoMax > 0 ? w.iAmmoMax - w.iAmmoCurrent : int.MaxValue;
+            saved.segments.Sort((a, b) => a.index.CompareTo(b.index));
+            int restored = 0;
+            foreach (var (_, ammo, count) in saved.segments)
+            {
+                int n = System.Math.Min(count, System.Math.Min(Loose(pool, ammo), room));
+                if (n <= 0) continue;
+                loose[(pool, ammo.Id)] = Loose(pool, ammo) - n;
+                var m = Mag(item, true);
+                if (m.Count > 0 && m[m.Count - 1].Ammo == ammo) m[m.Count - 1].Count += n;
+                else m.Add(new Segment { Ammo = ammo, Count = n });
+                room -= n;
+                restored += n;
+            }
+            if (restored <= 0) return;
+            w.iAmmoCurrent += restored;
+            item.currentAmmo = w.iAmmoCurrent;
+        }
 
         /// Rounds the saved copy of this item must not count as real ammo.
         public static int LoadedIn(InventoryItem item) => LoadedCount(item);

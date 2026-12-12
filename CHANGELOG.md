@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+Fixed: after a level change (or loading a save) a weapon that was loaded with improvised rounds spawned with an empty magazine and had to be reloaded. Its magazine now comes back as it was.
+
 ## 0.6.0
 
 Bigger calibers cost much more material, following the game's own ammo prices: a shotgun shell is worth 5.8 pistol rounds (was 2), 5.56 3.3 (was 1.25), 7.62 4 (was 1.7), .50 BMG 16.7 (was 4). A Velvet Bell now makes 3 shells instead of 8. Items worth less than one round of the caliber take several items per round. Your ammo file is replaced by the new defaults (old one kept as `.v4.bak`).

@@ -37,6 +37,17 @@ namespace ImprovisedAmmo
             Improvised.ReadFrom(SulfurSaveState.active.PLAYER_RECORDS);
         }
 
+        /// A weapon from the save spawns in the player's hands with its real rounds: refill its improvised ones,
+        /// so changing level doesn't leave an empty magazine.
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(EquipmentManager), nameof(EquipmentManager.AddUsableToHands))]
+        private static void AddUsableToHands(EquipmentManager __instance, InventoryItem inventoryItem, InventorySlot slot)
+        {
+            if (inventoryItem == null || !__instance.instancedItems.TryGetValue(inventoryItem, out var go) || go == null) return;
+            var w = go.GetComponent<Weapon>();
+            if (w != null) Improvised.RestoreMagazine(inventoryItem, slot, w);
+        }
+
         /// Death on Medium/Hard empties the carried ammo pools: the pouch goes with them.
         [HarmonyPostfix]
         [HarmonyPatch(typeof(LootManager), nameof(LootManager.ClearAllResources))]
