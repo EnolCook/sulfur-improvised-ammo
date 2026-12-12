@@ -48,11 +48,12 @@ namespace ImprovisedAmmo
 
     public class AmmoTable
     {
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
 
         public int TableVersion = CurrentVersion;
-        /// Ammo pools that accept improvised rounds, with a multiplier on rounds per item
-        /// (a 12 gauge shell or a .50 BMG round eats more material than a 9mm).
+        /// Ammo pools that accept improvised rounds, with a multiplier on rounds per item: what one round of that
+        /// caliber is worth next to a 9mm round, from the game's own ammo boxes (price / rounds in the box).
+        /// Below one round per item, a round takes several items.
         public Dictionary<string, float> Pools = new Dictionary<string, float>();
         /// Auto fallback picks the first available entry, so the list goes from the most common item to the rarest.
         public List<AmmoDef> Ammo = new List<AmmoDef>();
@@ -71,11 +72,11 @@ namespace ImprovisedAmmo
             {
                 Pools =
                 {
-                    ["Resource_Ammo_9mm"] = 1f,
-                    ["Resource_Ammo_556"] = 0.8f,
-                    ["Resource_Ammo_762"] = 0.6f,
-                    ["Resource_Ammo_12Ga"] = 0.5f,
-                    ["Resource_Ammo_50BMG"] = 0.25f,
+                    ["Resource_Ammo_9mm"] = 1f,      // box: 50 rounds for 50  -> 1 per round
+                    ["Resource_Ammo_556"] = 0.3f,    // 30 for 100 -> 3.3
+                    ["Resource_Ammo_762"] = 0.25f,   // 30 for 120 -> 4
+                    ["Resource_Ammo_12Ga"] = 0.17f,  // 12 for 70  -> 5.8
+                    ["Resource_Ammo_50BMG"] = 0.06f, // 6 for 100  -> 16.7
                 },
                 // Ordered by how common the item is in the game (loot tables + room placements), which is also
                 // the auto-fallback order: abundant items are spent first, rare ones last.
@@ -247,7 +248,16 @@ namespace ImprovisedAmmo
         public bool Accepts(WorldResources pool, AmmoDef a) =>
             PoolFactor.ContainsKey(pool) && (a.PoolSet == null || a.PoolSet.Contains(pool));
 
-        public int RoundsPerItem(WorldResources pool, AmmoDef a) =>
-            Mathf.Max(1, Mathf.RoundToInt(a.Rounds * (PoolFactor.TryGetValue(pool, out var k) ? k : 1f)));
+        /// One "batch": how many items make how many rounds of this caliber. Either N rounds from 1 item,
+        /// or 1 round from N items when the item is worth less than one round (shotgun shells, .50 BMG).
+        public (int rounds, int items) Batch(WorldResources pool, AmmoDef a)
+        {
+            float exact = a.Rounds * (PoolFactor.TryGetValue(pool, out var k) ? k : 1f);
+            if (exact >= 0.75f) return (Mathf.Max(1, Mathf.RoundToInt(exact)), 1);
+            return (1, Mathf.Max(1, Mathf.RoundToInt(1f / Mathf.Max(exact, 0.01f))));
+        }
+
+        public int RoundsPerItem(WorldResources pool, AmmoDef a) => Batch(pool, a).rounds;
+        public int ItemsPerRound(WorldResources pool, AmmoDef a) => Batch(pool, a).items;
     }
 }

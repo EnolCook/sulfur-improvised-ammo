@@ -59,6 +59,10 @@ The game saves the carried ammo pools and the inventory together in `GameManager
 
 The ammo table (`AmmoTable.Defaults()`, written to `BepInEx/config/enol.sulfur.improvisedammo.ammo.json`) lists 68 items. Entries with `"Auto": false` are skipped by the automatic fallback (only loaded when picked). Bump `AmmoTable.CurrentVersion` when the format changes: older files are then kept as `.bak` and the defaults are rewritten.
 
+### Calibers (0.6.0)
+
+`Pools` factors come from the ammo box items: `Ammo_9mm` 50 rounds for 50, `Ammo_556` 30 for 100, `Ammo_762` 30 for 120, `Ammo_12Ga` 12 for 70, `Ammo_50BMG` 6 for 100. Factor = 9mm price per round / caliber price per round (1, 0.3, 0.25, 0.17, 0.06). The damage multiplier applies to every pellet of a shotgun blast, so the old 0.5 made shells from common items far too cheap. `AmmoTable.Batch` returns (rounds, items): `Rounds x factor` rounds from one item when that is at least 0.75, otherwise one round from `round(1 / (Rounds x factor))` items.
+
 ### Body and machine parts (0.5.0)
 
 Corpse loot (`organItems` in the placements) is the most plentiful thing in a run (human flesh/skin ~800 placements each, goblin ~460) but it sells for 30-250 and appears in `possibleQuestItems`. Those entries sit at the end of the table (fallback order, cheapest first) with a value of about 11 + price / 15 normal shots per item. Price 100 and up is `Auto = false`. Effects from their descriptions or plain anatomy (bladder: wet; eye: fear; heart: charm). The game's own charm proc is 3 % with a 120 s charm, so the heart stays at 35 %.

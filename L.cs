@@ -29,6 +29,7 @@ namespace ImprovisedAmmo
             ["alert.none"] = ("Nothing to improvise ammo with", "Rien pour improviser des munitions"),
             ["alert.improvised"] = ("Improvised:", "Improvisé :"),
             ["info.stats"] = ("{0} per item · {1}% dmg", "{0} par objet · {1} % dégâts"),
+            ["info.statsInv"] = ("1 round per {0} items · {1}% dmg", "1 balle pour {0} objets · {1} % dégâts"),
             ["menu.title"] = ("AMMO", "MUNITIONS"),
             ["menu.position"] = ("{0} / {1}", "{0} / {1}"),
             ["menu.regular.hint"] = ("The weapon's own ammo. Wheel to pick, release to load.", "Les munitions de l'arme. Molette pour choisir, relâche pour charger."),

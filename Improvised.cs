@@ -48,7 +48,8 @@ namespace ImprovisedAmmo
         {
             var bag = Bag;
             int items = bag != null ? bag.ItemCount(a.Id) : 0;
-            return items * Table.RoundsPerItem(pool, a) + Loose(pool, a);
+            var (rounds, per) = Table.Batch(pool, a);
+            return items / per * rounds + Loose(pool, a);
         }
 
         public static AmmoDef Selected(Weapon w)
@@ -120,12 +121,12 @@ namespace ImprovisedAmmo
         public static int Take(WorldResources pool, AmmoDef a, int n)
         {
             int have = Loose(pool, a);
-            int per = Table.RoundsPerItem(pool, a);
+            var (rounds, items) = Table.Batch(pool, a);
             var bag = Bag;
-            while (have < n && bag != null && bag.ItemCount(a.Id) > 0)
+            while (have < n && bag != null && bag.ItemCount(a.Id) >= items)
             {
-                bag.RemoveItem(a.Id.GetAsset(), "ImprovisedAmmo", 1);
-                have += per;
+                bag.RemoveItem(a.Id.GetAsset(), "ImprovisedAmmo", items);
+                have += rounds;
             }
             int taken = System.Math.Min(n, have);
             loose[(pool, a.Id)] = have - taken;

@@ -205,7 +205,9 @@ namespace ImprovisedAmmo
             if (a.Pierce > 0) traits.Add(L.Get("fx.pierce"));
             if (a.Gravity > 0f) traits.Add(L.Get("fx.arc"));
 
-            string line = L.Format("info.stats", Improvised.Table.RoundsPerItem(pool, a), UnityEngine.Mathf.RoundToInt(a.Damage * 100f));
+            var (rounds, items) = Improvised.Table.Batch(pool, a);
+            int dmg = UnityEngine.Mathf.RoundToInt(a.Damage * 100f);
+            string line = items > 1 ? L.Format("info.statsInv", items, dmg) : L.Format("info.stats", rounds, dmg);
             return traits.Count > 0 ? line + " · " + string.Join(", ", traits) : line;
         }
     }
